@@ -236,12 +236,13 @@ Garbage Collection since all of the objects are allocated at once, rather than g
 because it is the most straightforward and most like other serialization libraries.
 
 #### Question 2: Do you serialize or parse more often?
-Some services are read-mostly, and some are write-mostly. If you're doing more serializing than parsing, consider making your properites non-virtual:
+Some services are read-mostly, and some are write-mostly. If you're doing more serializing than parsing, consider making your properties non-virtual:
 ```c#
 public int Foobar { get; set; }
 ```
-Non-Virtual properties are faster to access than virtual ones. There is some overhead to virtual dispatches, so using non-virtual properties will be faster for serialization.
-However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization.
+There is some overhead to virtual dispatches, so non-virtual properties are faster to access than virtual ones. This means that virtual properties are slower on serialization paths and some deserialization paths. This is because when you invoke a virtual method, the your program needs to look at the vtable of the object to figure out which method to invoke, so there is one level of indirection. When a non-virtual method is invoked, the control flow jumps directly to that method. 
+
+However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization, so if there is some data that is always read (or read in an inner loop), non-virtual properties can be a good optimization. 
 
 #### Question 3: When should I consider using ```Lazy``` deserialization?
 Lazy is great when your access patterns are sparse and at-most-once. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
