@@ -33,7 +33,7 @@ public string MyProperty { get; protected internal init; }
 ```
 
 #### Non-Public Setters
-If using C# 8, FlatSharp supports non-public setters as well:
+If you're still on C# 8 and don't have access to init-only properties, then you can use non-public or setter-free properties:
 ```c#
 // FBS annotation: fs_setter:"None"
 public virtual string MyProperty { get; }
