@@ -1,3 +1,5 @@
+NOTE: THIS DOCUMENT APPLIES ONLY TO FLATSHARP 5.0 AND ABOVE. FLATSHARP 5 IS NOT YET RELEASED.
+
 FlatSharp does its best to support creating immutable objects, or immutable properties within objects. Immutability is a useful programming practice in some scenarios, so FlatSharp does its best to help.
 
 ### Deserialization Modes
