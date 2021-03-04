@@ -50,5 +50,60 @@ public string MyProperty { get; protected internal set; }
 
 ```
 
-#### Obsolete Default Constructors
-todo
+#### Constructor Options
+Beginning in version 5, FlatSharp does not require types to expose default constructors. This behavior is useful if you wish to define your own constructors so that objects are never instantiated the wrong way. FlatSharp will be happy with any of the following constructors on your objects:
+
+```c#
+[FlatBufferTable]
+public class MyClass
+{
+   // FlatSharp will use this constructor if it is defined. It must be public, protected, or protected internal. 
+   // This constructor is auto-generated when using FBS files.
+   protected MyClass(FlatBufferDeserializationContext context) { } 
+
+   // FlatSharp will use this constructor if it is defined and there is no constructor accepting
+   // FlatBufferDeserializationContext items. This constructor is auto-generated when using FBS files
+   // and the 'fs_defaultCtor' metadata attribute is not equal to 'None'.
+   public MyClass() { }
+}
+```
+
+### Full Example (C#)
+This example shows an immutable table and immutable struct defined in a way that FlatSharp can use.
+
+```C#
+
+[FlatBufferTable]
+public class Person
+{
+   protected Person(FlatBufferDeserializationContext context) { }
+   
+   public Person(string name, Location location)
+   {
+      this.Name = name;
+      this.Location = location;
+   }
+
+   [FlatBufferItem(0)] public virtual string? Name { get; }
+   [FlatBufferItem(1)] public virtual Location? Location { get; }
+}
+
+[FlatBufferStruct]
+public class Location
+{   
+   protected Location(FlatBufferDeserializationContext context) { }
+   
+   public Location(float x, float y, float z)
+   {
+        this.X = x;
+        this.Y = y;
+        this.Z = z;
+   }
+
+   // Non-Virtual properties must specify a setter
+   [FlatBufferItem(0)] public float X { get; protected init; }
+   [FlatBufferItem(1)] public float Y { get; protected init; }
+   [FlatBufferItem(2)] public float Z { get; protected init; }
+}
+
+```
