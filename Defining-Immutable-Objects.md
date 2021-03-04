@@ -109,6 +109,7 @@ public class Location
 ```
 
 ### Full Example (FBS)
+An FBS file for the example above looks like:
 
 ```fbs
 table Person (fs_defaultCtor:"None")
@@ -124,5 +125,26 @@ struct Location (fs_defaultCtor:"PublicObsolete", fs_nonVirtual)
    X:float (fs_setter:"Protected");
    Y:float (fs_setter:"Protected");
    Z:float (fs_setter:"Protected");
+}
+```
+To get the same constructors from the C# example above, we need to define them in partial classes:
+```c#
+public partial class Person
+{   
+   public Person(string name, Location location)
+   {
+      this.Name = name;
+      this.Location = location;
+   }
+}
+
+public partial class Location
+{
+   public Location(float x, float y, float z)
+   {
+        this.X = x;
+        this.Y = y;
+        this.Z = z;
+   }
 }
 ```
