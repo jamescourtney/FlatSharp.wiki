@@ -1,0 +1,235 @@
+# FBS Annotations
+
+FlatSharp supports the general FBS syntax. It does not implement every feature, but tries to warn you in those cases. It also supports some custom extensions that are specific to FlatSharp schemas. Those are documented here. All flatsharp attributes are prefixed with "fs_" to avoid conflicting with other .FBS compilers.
+
+### fs_serializer
+**Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
+
+**Valid On:** Tables only
+
+**Value Required:** False
+
+**Default Value:** Default
+
+**Valid Values:**
+- Default (GreedyMutable)
+- GreedyMutable
+- Greedy
+- VectorCacheMutable
+- VectorCache
+- PropertyCache
+- Lazy
+
+**Examples:**
+```
+// Table with a default serializer
+table MyTable (fs_serializer) { Value : int; }
+
+// Table with a lazy serializer
+table LazyTable (fs_serializer:"Lazy") { Value : int; }
+```
+
+### fs_nonVirtual
+**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining.
+
+**Valid On:** Tables, Structs, and Fields
+
+**Value Required:** False
+
+**Default Value:** true
+
+**Valid Values:**
+- True
+- False
+
+**Examples:**
+```
+// Table that marks all fields as non-virtual
+table MyTable (fs_nonVirtual) 
+{ 
+   Value : int;  // Inherits the fs_nonVirtual setting from the table.
+   Value2 : int (fs_nonVirtual:"false"); // overrides the table setting for this field. This will be generated as a virtual property.
+}
+```
+
+### fs_setter
+**Description:** Controls how a property setter is generated for the given field. This, along with the ```fs_defaultCtor``` attribute
+can assist in defining immutable objects.
+
+**Valid On:** Fields
+
+**Value Required:** False
+
+**Default Value:** Public
+
+**Valid Values:**
+- None
+- ProtectedInternal
+- Protected
+- Public
+- PublicInit
+- ProtectedInit
+- ProtectedInternalInit
+
+**Examples:**
+```
+table MyTable
+{ 
+   Value  : int; // generates a public setter property.
+   Value2 : int (fs_setter:"None"); // does not generate a setter property.
+   Value3 : int (fs_setter:"ProtectedInternal"); // generates a setter with the "protected internal" access modifier
+   Value4 : int (fs_setter:"Protected"); // generates a setter with the "protected" modifier.
+   Value5 : int (fs_setter:"Public"); // generates a setter with the "public" modifier.
+
+   // These will only compile with C# 9 and above.
+   Value6 : int (fs_setter:"PublicInit"); // generates an init-only setter with the "public" access modifier
+   Value7 : int (fs_setter:"ProtectedInit"); // generates an init-only setter with the "protected" modifier.
+   Value8 : int (fs_setter:"ProtectedInternalInit"); // generates an init-only setter with the "protected internal" modifier.
+}
+```
+
+### fs_vector
+**Description:** Controls the type of vector generated.
+
+**Valid On:** Vector fields
+
+**Value Required:** False
+
+**Default Value:** IList
+
+**Valid Values:**
+- IList
+- IReadOnlyList
+- Array
+- Memory
+- ReadOnlyMemory
+- IIndexedVector
+
+**Examples:**
+```
+table MyTable
+{ 
+   // Generates an IList<int> vector
+   Value  : [int]; 
+   
+   // Generates an IList<int> vector
+   Value2 : [int] (fs_vector:"IList"); 
+   
+   // Vector of type IReadOnlyList<int>
+   Value3 : [int] (fs_vector:"IReadOnlyList"); 
+   
+   // Vector of type Memory<byte>. Depending on deserialization mode, this may map a raw segment
+   // of the input buffer. Memory vectors only support unsigned bytes.
+   Value4 : [ubyte] (fs_vector:"Memory") 
+
+   // Same as above, but with ReadOnlyMemory<byte>
+   Value5 : [int] (fs_vector:"ReadOnlyMemory");
+
+   // Generates an int[] vector. Array vectors cannot be lazily allocated.
+   Value6 : [int] (fs_vector:"Array");
+
+   // Generates an IIndexedVector<OtherTable> vector. Indexed vectors are always sorted, can only
+   // contain tables, and those tables must have a 'Key' attribute specified.
+   Value7 : [OtherTable] (fs_vector:"IIndexedVector");
+}
+```
+
+### fs_sortedVector
+**Description:** Controls whether a given vector is sorted at serialization time. Sorted Vectors must contain tables, and the tables must have a single field with the ```Key``` attribute.
+
+**Valid On:** Vector fields
+
+**Value Required:** False
+
+**Default Value:** True
+
+**Valid Values:**
+- True
+- False
+
+**Examples:**
+```
+table MyTable
+{ 
+   Value  : [ItemTable] (fs_sortedVector);
+}
+
+table ItemTable
+{
+   Value : string (Key);
+}
+```
+
+### Key
+**Description:** Indicates that the field in a given table that should be used as the sort key when the table is used as the item of a sorted vector.
+
+**Valid On:** Table fields of type string, int8, uint8, int16, uint16, int32, uint32, int64, uint64, float, or double.
+
+**Value Required:** False
+
+**Default Value:** True
+
+**Valid Values:**
+- True
+- False
+
+**Examples:**
+```
+table MyTable
+{ 
+   Value  : [ItemTable] (fs_sortedVector);
+}
+
+table ItemTable
+{
+   Value : string (Key);
+}
+```
+
+### fs_sharedString
+**Description:** The given string field or string vector should be a ```SharedString```. ```SharedStrings``` are FlatSharp's way of enabling string reuse inside a buffer, which can lead to smaller buffers and better performance in some cases. Note that simply enabling SharedStrings is not enough to enable string sharing. Please refer to the Shared Strings page for more information.
+
+**Valid On:** String fields and String Vectors in tables.
+
+**Value Required:** False
+
+**Default Value:** True
+
+**Valid Values:**
+- True
+- False
+
+**Examples:**
+```
+table MyTable
+{ 
+   // Generates an IList<SharedString> vector
+   Value  : [string] (fs_sharedString);
+   
+   // Generates a SharedString field
+   Value2 : string (fs_sharedString); 
+}
+```
+
+### fs_defaultCtor
+**Description:** Controls how FlatSharp generates default (parameterless) constructors for Tables and Structs. This attribute can be used to assist in defining immutable objects. Additional constructors may be added with partial classes.
+
+**Valid On:** Tables and Structs
+
+**Value Required:** False
+
+**Default Value:** "Public"
+
+**Valid Values:**
+- "Public"
+- "PublicObsolete"
+- "None", when used on tables. Invalid on structs.
+
+**Examples:**
+```
+// Will not have a default constructor.
+table MyTable (fs_defaultCtor:"None") { Value : int; }
+
+// Will have a public default constructor with the [Obsolete] attribute applied.
+struct MyStruct (fs_defaultCtor:"PublicObsolete") { Value : int }
+```
