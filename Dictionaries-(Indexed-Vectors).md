@@ -81,6 +81,7 @@ Nothing is free and Indexed Vectors too have some limitations:
 1) The generic Key type must match the Key Property. In this example, the 'Name' property is a string, so the Indexed Vector Key type is also a string. You'll get a runtime exception if this isn't defined correctly.
 2) Indexed Vector keys are limited to the same types as regular FlatBuffer sorted vector keys, which is to say strings and scalars. 
 3) Indexed Vectors can't add arbitrary key/value pairs. They take an instance of the value type and infer the key from that, which is why Keys should be immutable as a best practice.
+4) A FlatBuffer Table can only have one property with the 'Key' attribute defined, so it isn't possible to index on multiple fields.
 
 #### Cross-Language Support
 From a FlatBuffer perspective, Indexed Vectors are just regular Sorted Vectors. So it's possible to use Indexed Vectors in C# with FlatSharp, and sorted vectors with other languages. 
