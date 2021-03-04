@@ -5,14 +5,25 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 **Standard FBS attributes**
 - [Key](#Key)
 - [ID](#id)
+- [Deprecated](#deprecated)
+
+**Unsupported Standard FBS attributes**
+- required
+- force_align
+- bit_flags
+- flexbuffer
+- hash
+- original_order
 
 **FlatSharp FBS Extensions**
 - [fs_serializer](#fs_serializer): Controls compile-time serializer generation
 - [fs_nonVirtual](#fs_nonVirtual): Controls whether properties are virtual or not.
 - [fs_defaultCtor](#fs_defaultCtor): Controls how and if default constructors are generated.
 - [fs_vector](#fs_vector): Controls the type of vectors (arrays/lists/memory).
+- [fs_sortedVector](#fs_sortedVector): Controls whether table vectors are sorted or not.
 - [fs_setter](#fs_setter): Controls how property setters are generated.
 - [fs_sharedString](#fs_sharedString): Controls Shared Strings.
+- [fs_fileId](#fs_fileId): Specifies a file identifier for a table.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -255,10 +266,37 @@ struct MyStruct (fs_defaultCtor:"PublicObsolete") { Value : int }
 
 **Examples:**
 ```
-// Will not have a default constructor.
 table MyTable
 {
    Value1 : int (id:1);
    Value0 : int (id:0);
 }
+```
+
+### deprecated
+**Description:** Indicates that a table field is deprecated. Deprecated fields continue to occupy an index, but are not serialized or parsed.
+
+**Valid On:** Table fields
+
+**Value Required:** False
+
+**Examples:**
+```
+table MyTable
+{
+   Value : int (deprecated);
+   Value1 : int;
+}
+```
+
+### fs_fileId
+**Description:** Indicates a FlatBuffer file identifier to use with the given table. This allows specifying multiple file identifiers in the same file. Valid file identifiers are 4 character ASCII strings.
+
+**Valid On:** Tables
+
+**Value Required:** True
+
+**Examples:**
+```
+table MyTable (fs_fileId:"abcd") { Value:int; }
 ```
