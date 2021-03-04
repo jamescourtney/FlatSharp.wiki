@@ -107,3 +107,22 @@ public class Location
 }
 
 ```
+
+### Full Example (FBS)
+
+```fbs
+table Person (fs_defaultCtor:"None")
+{
+   Name:string (fs_setter:"None");
+   Location:Location (fs_setter:"None");
+}
+
+// Structs in FBS files require a default constructor, but we declare it to be obsolete in this case
+// to trigger a compiler warning if it is used.
+struct Location (fs_defaultCtor:"PublicObsolete", fs_nonVirtual)
+{
+   X:float (fs_setter:"Protected");
+   Y:float (fs_setter:"Protected");
+   Z:float (fs_setter:"Protected");
+}
+```
