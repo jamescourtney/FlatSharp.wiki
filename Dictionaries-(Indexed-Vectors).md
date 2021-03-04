@@ -85,3 +85,8 @@ Nothing is free and Indexed Vectors too have some limitations:
 
 #### Cross-Language Support
 From a FlatBuffer perspective, Indexed Vectors are just regular Sorted Vectors. So it's possible to use Indexed Vectors in C# with FlatSharp, and sorted vectors with other languages. 
+
+#### Further Reading
+- IIndexedVector.cs: https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/IIndexedVector.cs
+- IndexedVector (Dictionary version): https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/IndexedVector.cs
+- FlatBufferIndexedVector (Binary search version): https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/FlatBufferIndexedVector.cs
