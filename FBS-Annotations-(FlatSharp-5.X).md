@@ -2,6 +2,18 @@
 
 FlatSharp supports the general FBS syntax. It does not implement every feature, but tries to warn you in those cases. It also supports some custom extensions that are specific to FlatSharp schemas. Those are documented here. All flatsharp attributes are prefixed with "fs_" to avoid conflicting with other .FBS compilers.
 
+**Standard FBS attributes**
+- [Key](#Key)
+- [ID](#id)
+
+**FlatSharp FBS Extensions**
+- [fs_serializer](#fs_serializer): Controls compile-time serializer generation
+- [fs_nonVirtual](#fs_nonVirtual): Controls whether properties are virtual or not.
+- [fs_defaultCtor](#fs_defaultCtor): Controls how and if default constructors are generated.
+- [fs_vector](#fs_vector): Controls the type of vectors (arrays/lists/memory).
+- [fs_setter](#fs_setter): Controls how property setters are generated.
+- [fs_sharedString](#fs_sharedString): Controls Shared Strings.
+
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
 
