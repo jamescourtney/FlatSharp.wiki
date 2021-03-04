@@ -233,3 +233,20 @@ table MyTable (fs_defaultCtor:"None") { Value : int; }
 // Will have a public default constructor with the [Obsolete] attribute applied.
 struct MyStruct (fs_defaultCtor:"PublicObsolete") { Value : int }
 ```
+
+### id
+**Description:** Controls the ID (index) of fields in a FlatBuffer table. This allows declaring items out of order. The ```id``` attribute is an all-or-none proposition; it is not possible to only declare ```id``` on some fields.
+
+**Valid On:** Table fields
+
+**Value Required:** False
+
+**Examples:**
+```
+// Will not have a default constructor.
+table MyTable
+{
+   Value1 : int (id:1);
+   Value0 : int (id:0);
+}
+```
