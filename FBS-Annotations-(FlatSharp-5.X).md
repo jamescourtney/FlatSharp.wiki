@@ -24,6 +24,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_setter](#fs_setter): Controls how property setters are generated.
 - [fs_sharedString](#fs_sharedString): Controls Shared Strings.
 - [fs_fileId](#fs_fileId): Specifies a file identifier for a table.
+- [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -299,4 +300,34 @@ table MyTable
 **Examples:**
 ```
 table MyTable (fs_fileId:"abcd") { Value:int; }
+```
+
+### fs_forceWrite
+**Description:** Indicates that FlatSharp should explicitly serialize scalar fields into the buffer, even when they match the default value. This setting has the side-effect of suppressing FlatSharp's equality comparison when serializing, which will make serialize operations slightly faster.
+
+**Valid On:** Table and Scalar Table Fields
+
+**Value Required:** False
+
+**Default Value:** True
+
+**Examples:**
+```
+table MyTable 
+{ 
+    // this field is not opted into force write.
+    Value1:int;                 
+
+    // this field is opted into force write
+    Value2:int (fs_forceWrite);
+}
+
+table MyTable (fs_forceWrite)
+{ 
+    // this field inherits the forceWrite setting from the table.
+    Value1:int;
+
+    // this field opts out of the table setting.
+    Value2:int (fs_forceWrite:"false");
+}
 ```
