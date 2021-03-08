@@ -17,7 +17,7 @@ This page attempts to provide some detail on when it is appropriate to choose ea
 The general guidance, however, is to use ```IList``` and ```IReadOnlyList```, which provide a balance between performance and the [principle of least surprise](https://en.wikipedia.org/wiki/Principle_of_least_astonishment). 
 
 However, there are always exceptions:
-- You need Key/Value lookups. In this case, refer to Indexed Vectors.
+- You need Key/Value lookups. In this case, refer to [[Indexed Vectors]].
 - You need to map a chunk of the input buffer as raw bytes without copying (perhaps a nested flat buffer or a large vector). In this case, use a ```Memory<byte>``` vector. This will generally point to a location in the input buffer without any copies.
 - The vectors are known to be small and/or fast access is very important. In these cases, an Array may be useful.
 
