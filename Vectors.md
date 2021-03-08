@@ -21,7 +21,7 @@ However, there are always exceptions:
 - You need to map a chunk of the input buffer as raw bytes without copying (perhaps a nested flat buffer or a large vector). In this case, use a ```Memory<byte>``` vector. This will generally point to a location in the input buffer without any copies.
 - The vectors are known to be small and/or fast access is very important. In these cases, an Array may be useful.
 
-This discussion on the rest of the page is heavily related to the concept of Deserialization Modes. The reader is assumed to have digested the contents of that article before reading the rest of this one.
+This discussion on the rest of the page is heavily related to the concept of [[Deserialization Modes]]. The reader is assumed to have digested the contents of that article before reading the rest of this one.
 
 ## Lists
 By virtue of interfaces, ```IList<T>``` and ```IReadOnlyList<T>``` give FlatSharp lots of flexibility to satisfy the requested deserialization option in a non-surprising way. FlatSharp provides an implementation of ```IList<T>``` that sits directly on top of an ```IInputBuffer``` and allows lazy index-based access.
