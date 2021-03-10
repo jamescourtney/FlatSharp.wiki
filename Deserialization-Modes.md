@@ -1,7 +1,4 @@
-# FlatSharp Performance Tuning Guide
-
-If you're using FlatSharp, you probably care about performance. While the samples project covers aspects of performance, it's also useful to consolidate
-recommendations into one place. FlatSharp offers lots of configuration knobs for you to choose from. These will each have impacts on how your code performs. 
+Deserialization Modes are the primary configuration knob that FlatSharp exposes, and the best way to adjust read performance. The choice of mode should depend on data access patterns, size of data, and other benchmarking. This page aims to demystify deserialization modes.
 
 ## FlatSharp: How it works
 Before we get into a full breakdown of the different performance options, it's useful to have some context on how FlatSharp actually works.
