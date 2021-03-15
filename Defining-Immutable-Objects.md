@@ -91,7 +91,9 @@ public class Person
 [FlatBufferStruct]
 public class Location
 {   
-   protected Location(FlatBufferDeserializationContext context) { }
+   // Structs must have a public default constructor.
+   [Obsolete]
+   public Location() { }
    
    public Location(float x, float y, float z)
    {
