@@ -190,7 +190,7 @@ public class LocationReader<TInputBuffer> : 2DLocation where TInputBuffer : IInp
     this.buffer = buffer;
     this.offset = offset;
     
-    // Flatsharp just sets the base value. No extra fields or properties generated since the Y is non-virtual.
+    // Flatsharp just sets the base value. No extra fields or properties generated since the Y property is non-virtual.
     base.Y = ReadIndex1Value(buffer, (offset + 4));
   }
   
