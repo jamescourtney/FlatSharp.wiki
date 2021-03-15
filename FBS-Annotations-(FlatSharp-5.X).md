@@ -147,7 +147,7 @@ table MyTable
    Value4 : [ubyte] (fs_vector:"Memory") 
 
    // Same as above, but with ReadOnlyMemory<byte>
-   Value5 : [int] (fs_vector:"ReadOnlyMemory");
+   Value5 : [ubyte] (fs_vector:"ReadOnlyMemory");
 
    // Generates an int[] vector. Array vectors cannot be lazily allocated.
    Value6 : [int] (fs_vector:"Array");
