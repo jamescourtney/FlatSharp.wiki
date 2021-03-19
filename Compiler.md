@@ -19,6 +19,12 @@ FBS files must be opted into the compiler:
 </Project>
 ```
 
+### Unity
+Unity does not allow modification of the ```.csproj``` file, which makes the above difficult. For Unity users, the best current option is to invoke the compiler manually in a prebuild step. The syntax is:
+
+- net47 (Windows only): ```FlatSharp.Compiler.exe -i <input_file> -o <output directory>```
+- net5.0 (CrossPlatform): ```dotnet FlatSharp.Compiler.dll -i <input_file> -o <output directory>```
+
 ### Nullable Annotations
 By default, the FlatSharp compiler inherits the project setting for nullable annotations. If ```<Nullable>``` is set to ```enabled``` in the project, then FlatSharp will generate code with full nullable attributes and annotations. If ```<Nullable>``` is set to anything besides ```enabled``` in the project, FlatSharp will generate code with nullable annotations only.
 
