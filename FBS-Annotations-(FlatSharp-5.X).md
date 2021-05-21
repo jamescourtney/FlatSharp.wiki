@@ -360,7 +360,7 @@ struct MyStruct (fs_writeThrough)
     // this field inherits the writeThrough setting from the struct.
     Value1:int;
 
-    // this field opts out of the table setting.
+    // this field opts out of the struct setting.
     Value2:int (fs_writeThrough:"false");
 }
 ```
