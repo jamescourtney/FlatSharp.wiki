@@ -25,6 +25,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_sharedString](#fs_sharedString): Controls Shared Strings.
 - [fs_fileId](#fs_fileId): Specifies a file identifier for a table.
 - [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
+- [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -329,5 +330,37 @@ table MyTable (fs_forceWrite)
 
     // this field opts out of the table setting.
     Value2:int (fs_forceWrite:"false");
+}
+```
+
+### fs_writeThrough
+**Description:** Indicates that property setters on deserialized object should write through to the underlying buffer. This allows minor modifications without a full parse/serialize pass.
+
+**Supported Versions:** FlatSharp 5.3 and above.
+
+**Valid On:** Struct Fields, when using ```VectorCacheMutable``` serialization. All other serialization modes will raise an error.
+
+**Value Required:** False
+
+**Default Value:** True
+
+**Examples:**
+```
+struct MyStruct
+{ 
+    // Write-through is disabled.
+    Value1:int;                 
+
+    // Mutations to this field will write through to the underlying buffer.
+    Value2:int (fs_writeThrough);
+}
+
+struct MyStruct (fs_writeThrough)
+{ 
+    // this field inherits the writeThrough setting from the struct.
+    Value1:int;
+
+    // this field opts out of the table setting.
+    Value2:int (fs_writeThrough:"false");
 }
 ```
