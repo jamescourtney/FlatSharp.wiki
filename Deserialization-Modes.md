@@ -82,7 +82,7 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
 Notably, the ```buffer``` parameter is not retained after the constructor has finished, which means you are free to reuse it immediately after
 the deserialization operation has concluded.
 
-### ```Lazy``` Deserialization
+### ```Lazy``` and ```LazyWriteThrough``` Deserialization
 ```Lazy``` deserialization is the opposite of ```Greedy```. In ```Greedy``` mode, everything is preallocated and stored. In Lazy mode, nothing is preallocated or stored:
 
 ```c#
@@ -101,7 +101,7 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
   {
     get => ReadIndex0Value(this.buffer, this.offset + 0);
     
-    // Lazy is always immutable.
+    // Lazy is always immutable. LazyWriteThrough may define a setter that points back to the underlying buffer.
     set => throw new NotMutableException();
   }
   
@@ -242,10 +242,12 @@ There is some overhead to virtual dispatches, so non-virtual properties are fast
 However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization, so if there is some data that is always read (or read in an inner loop), non-virtual properties can be a good optimization. 
 
 #### Question 3: When should I consider using ```Lazy``` deserialization?
-Lazy is great when your access patterns are sparse and at-most-once. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
+Lazy is great when your access patterns are sparse and at-most-once, or your buffers are enormous. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
 Lazy also means that the deserialized objects carry references to the source buffer.
 
 #### Question 4: What about ```PropertyCache``` and ```VectorCache```?
 These two options represent a halfway point between ```Lazy``` and ```Greedy```. Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy
 mode is not appropriate.
 
+#### Question 5: Do you have (very) large FlatBuffers?
+When dealing with large FlatBuffers, it can be very helpful to use ```Lazy``` or ```LazyWriteThrough```. These allow progressively reading data, so that there are no allocation spikes at once as there are with ```Greedy``` and ```VectorCache```. This allows the GC to exist at a steady state and scoop up most things in Generation 0. ```LazyWriteThrough``` can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary.
