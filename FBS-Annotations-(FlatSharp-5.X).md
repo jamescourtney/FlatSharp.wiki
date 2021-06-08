@@ -3,14 +3,14 @@
 FlatSharp supports the general FBS syntax. It does not implement every feature, but tries to warn you in those cases. It also supports some custom extensions that are specific to FlatSharp schemas. Those are documented here. All flatsharp attributes are prefixed with "fs_" to avoid conflicting with other .FBS compilers.
 
 **Standard FBS attributes**
-- [Key](#Key)
-- [ID](#id)
-- [Deprecated](#deprecated)
+- [key](#key)
+- [id](#id)
+- [deprecated](#deprecated)
+- [required](#required)
+- [bit_flags](#bit_flags)
 
 **Unsupported Standard FBS attributes**
-- required
 - force_align
-- bit_flags
 - flexbuffer
 - hash
 - original_order
@@ -44,6 +44,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - VectorCache
 - PropertyCache
 - Lazy
+- LazyWriteThrough (see the [```fs_writeThrough```](#fs_writeThrough) option for more detail)
 
 **Examples:**
 ```
@@ -55,7 +56,7 @@ table LazyTable (fs_serializer:"Lazy") { Value : int; }
 ```
 
 ### fs_nonVirtual
-**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining.
+**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining. NonVirtual properties are incompatible with many other options, such as ```fs_writeThrough```.
 
 **Valid On:** Tables, Structs, and Fields
 
@@ -291,6 +292,40 @@ table MyTable
 }
 ```
 
+### required
+**Description:** Indicates that a table field is required. If not set, required fields will throw an exception when serializing and parsing (depending on the deserialization mode, the exception may be thrown at time of access). When a field has the ```required``` attribute, FlatSharp will not generate a nullable reference type annotation to convey this intent.
+
+**Valid On:** Non-scalar Table fields
+
+**Value Required:** False
+
+**Examples:**
+```
+table MyTable
+{
+   Value : OtherTable (required);
+   Value1 : [int] (required);
+}
+```
+
+### bit_flags
+**Description:** Indicates that an enum should be a set of bit flags. Enums with this attribute carry the ```[Flags]``` attribute. FlatSharp disallows explicit enum values when using ```bit_flags```. Attempting to declare an enum member with a value while also using ```bit_flags``` results in an error.
+
+**Valid On:** Enums
+
+**Value Required:** False
+
+**Examples:**
+```
+enum MyEnum : ubyte (bit_flags)
+{
+   One,    // value of 1
+   Two,    // value of 2 
+   Three,  // value of 4
+   Four    // value of 8
+}
+```
+
 ### fs_fileId
 **Description:** Indicates a FlatBuffer file identifier to use with the given table. This allows specifying multiple file identifiers in the same file. Valid file identifiers are 4 character ASCII strings.
 
@@ -336,9 +371,9 @@ table MyTable (fs_forceWrite)
 ### fs_writeThrough
 **Description:** Indicates that property setters on deserialized object should write through to the underlying buffer. This allows minor modifications without a full parse/serialize pass.
 
-**Supported Versions:** FlatSharp 5.3 and above.
+**Supported Versions:** FlatSharp 5.2 and above.
 
-**Valid On:** Struct Fields, when using ```VectorCacheMutable``` serialization. All other serialization modes will raise an error.
+**Valid On:** Struct Fields, when using ```VectorCacheMutable``` or ```LazyWriteThrough``` serialization. All other serialization modes will raise an error.
 
 **Value Required:** False
 
