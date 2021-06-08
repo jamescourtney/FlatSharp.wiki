@@ -11,6 +11,7 @@ FlatSharp supports the following types for Vectors:
 - ```IList<T>``` / ```IReadOnlyList<T>```
 - ```T[]```
 - ```Memory<byte>``` / ```ReadOnlyMemory<byte>```
+- [[Indexed Vectors]]
 
 This page attempts to provide some detail on when it is appropriate to choose each type of vector. 
 
