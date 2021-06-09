@@ -44,7 +44,6 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - VectorCache
 - PropertyCache
 - Lazy
-- LazyWriteThrough (see the [```fs_writeThrough```](#fs_writeThrough) option for more detail)
 
 **Examples:**
 ```
@@ -371,9 +370,9 @@ table MyTable (fs_forceWrite)
 ### fs_writeThrough
 **Description:** Indicates that property setters on deserialized object should write through to the underlying buffer. This allows minor modifications without a full parse/serialize pass.
 
-**Supported Versions:** FlatSharp 5.2 and above.
+**Supported Versions:** FlatSharp 5.4 and above
 
-**Valid On:** Struct Fields, when using ```VectorCacheMutable``` or ```LazyWriteThrough``` serialization. All other serialization modes will raise an error.
+**Valid On:** Struct Fields, when using ```VectorCacheMutable``` or ```Lazy``` serialization. All other serialization modes will raise an error.
 
 **Value Required:** False
 
