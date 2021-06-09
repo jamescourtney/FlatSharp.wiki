@@ -82,7 +82,7 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
 Notably, the ```buffer``` parameter is not retained after the constructor has finished, which means you are free to reuse it immediately after
 the deserialization operation has concluded.
 
-### ```Lazy``` and ```LazyWriteThrough``` Deserialization
+### ```Lazy``` Deserialization
 ```Lazy``` deserialization is the opposite of ```Greedy```. In ```Greedy``` mode, everything is preallocated and stored. In Lazy mode, nothing is preallocated or stored:
 
 ```c#
@@ -101,7 +101,7 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
   {
     get => ReadIndex0Value(this.buffer, this.offset + 0);
     
-    // Lazy is always immutable. LazyWriteThrough may define a setter that points back to the underlying buffer.
+    // Lazy is always immutable (with the exception of the WriteThrough attribute)
     set => throw new NotMutableException();
   }
   
