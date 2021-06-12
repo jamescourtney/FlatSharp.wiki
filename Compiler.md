@@ -52,7 +52,7 @@ This behavior can be overridden with the ```<FlatSharpNullable>``` property.
   <!-- Flatsharp overrides the project setting and generates full nullable code -->
   <PropertyGroup>
     <Nullable>disable</Nullable>
-    <FlatSharpNullable>false</FlatSharpNullable>
+    <FlatSharpNullable>true</FlatSharpNullable>
   </PropertyGroup>
 ```
 
