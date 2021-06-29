@@ -17,7 +17,7 @@ In this mode, you define your Flatbuffer tables in ```fbs``` files and use the F
 When you use Compile Mode, you use ```FlatSharp.Compiler``` and ```FlatSharp.Runtime```.
 
 All major C# environments are supported when using the FlatSharp compiler:
-- .NET Core (2.1, 3.1, 5.0)
+- .NET Core (2.1, 3.1, 5.0), including Single File Applications and ReadyToRun
 - .NET Framework (4.7+)
 - Unity
 - Xamarin
