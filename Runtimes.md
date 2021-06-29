@@ -9,7 +9,7 @@ The following Runtimes are supported when using Runtime mode:
 - .NET Core (2.1, 3.1, 5.0)
 - .NET Framework (4.7+)
 
-A sample for runtime usage can be found [here](https://github.com/jamescourtney/FlatSharp/blob/master/samples/Example00-AttributeBasedSchemas/MonsterAttributeExample.cs).
+A sample for runtime usage can be found [here](https://github.com/jamescourtney/FlatSharp/blob/master/samples/Example00-AttributeBasedSchemas/MonsterAttributeExample.cs). Runtime mode is incompatible with `ReadyToRun` and Single File Applications.
 
 ### Precompiled Mode
 In this mode, you define your Flatbuffer tables in ```fbs``` files and use the FlatSharp compiler to generate code when you build your project. Compile time allows full ahead-of-time code generation, so technologies like Mono AOT and IL2CPP are supported.
