@@ -26,6 +26,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_fileId](#fs_fileId): Specifies a file identifier for a table.
 - [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
 - [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
+- [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -388,13 +389,49 @@ struct MyStruct
     // Mutations to this field will write through to the underlying buffer.
     Value2:int (fs_writeThrough);
 }
+```
 
-struct MyStruct (fs_writeThrough)
-{ 
-    // this field inherits the writeThrough setting from the struct.
-    Value1:int;
+### fs_rpcInterface
+**Description:** Indicates that FlatSharp should generate and implement interfaces for gRPC clients based on `Channel<T>`
 
-    // this field opts out of the struct setting.
-    Value2:int (fs_writeThrough:"false");
+**Supported Versions:** FlatSharp 5.5 and above
+
+**Valid On:** gRPC `rpc_service` elements.
+
+**Value Required:** False
+
+**Default Value:** `I{RpcServiceName}`
+
+**Examples:**
+```
+rpc_service MyGrpcService (fs_rpcInterface:"IService")
+{
+    UnaryCall (Message) : Message;
+    ClientStreamingCall (Message) : Message (streaming:"client");
+    ServerStreamingCall (Message) : Message (streaming:"server");
+    DuplexStreamingCall (Message) : Message (streaming:"duplex");
+}
+```
+Generates:
+```c#
+// The MyGrpcService Client will implement this interface.
+// The interface contract uses channels to abstract out the underlying gRPC details. For information about channels, see:
+// https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/
+public interface IService
+{
+    // A normal async unary call.
+    Task<Message> UnaryCall(Message request, CancellationToken token);
+
+    // Streams items from the requestStream into the underlying gRPC channel. Once the requestStream is completed by the  
+    // corresponding ChannelWriter instance, the server streaming call will finish and return the result.
+    Task<Message> ClientStreamingCall(ChannelReader<Message> requestStream, CancellationToken token);
+
+    // Streams items from the server into the given responseStream parameter. The caller may read these by using
+    // the ChannelReader<Message> instance created with the writer.
+    Task ServerStreamingCall(Message request, ChannelWriter<Message> responseStream, CancellationToken token);
+
+    // Streams items bidirectionally from both client and server. Note that requestStream and responseStream should be different channels,
+    // otherwise the messages will go in a loop.
+    Task DuplexStreamingCall(ChannelReader<Message> requestStream, ChannelWriter<Message> responseStream, CancellationToken token);
 }
 ```
