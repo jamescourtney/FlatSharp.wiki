@@ -392,7 +392,7 @@ struct MyStruct
 ```
 
 ### fs_rpcInterface
-**Description:** Indicates that FlatSharp should generate and implement interfaces for gRPC clients based on `Channel<T>`
+**Description:** Indicates that FlatSharp should generate and implement interfaces for gRPC clients based on `Channel<T>`. This can assist in creating abstracted interfaces that do not directly depend on gRPC for mocking purposes and other RPC implementations. This only impacts client definitions. Server RPC definitions are still tightly coupled to gRPC.
 
 **Supported Versions:** FlatSharp 5.5 and above
 
