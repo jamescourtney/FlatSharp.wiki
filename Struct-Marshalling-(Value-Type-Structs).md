@@ -7,6 +7,9 @@ This wiki page details how you can use some extra information that FlatSharp pro
 - FlatSharp version 5.5.0 or greater
 - A struct deserialized using a non-Greedy parser (`Lazy`/`PropertyCache`/`VectorCache` all work)
 
+### Sample
+A full sample with working code is available here: https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example15-StructMarshalling
+
 ### Background
 To understand how this works, it is important to understand how FlatBuffers lays out structs in the buffer. FlatBuffer structs are fixed-size blocks of data. The struct itself has alignment equal to its largest member, and items within a struct are aligned according to their natural alignment.
 
