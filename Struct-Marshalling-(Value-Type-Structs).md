@@ -6,10 +6,7 @@ This wiki page details how you can use some extra information that FlatSharp pro
 - FlatSharp version 5.5.0 or greater
 - A struct deserialized using a non-Greedy parser (`Lazy`/`PropertyCache`/`VectorCache` all work)
 - The following FBS file:
-```
-table Table (fs_serializer:"Lazy") { Points : [Vec3]; }
-struct Vec3 { X : float, Y : float, Z : float }
-```
+
 
 ### Background
 To understand how this works, it is important to understand how FlatBuffers lays out structs in the buffer. FlatBuffer structs are fixed-size blocks of data. The struct itself has alignment equal to its largest member, and items within a struct are aligned according to their natural alignment.
@@ -22,7 +19,7 @@ FBS        |     Layout      | Total size | Alignment
 `struct Y { A : float; B : float; C : float; }` | `[ A : 4 ][ B : 4 ][ C : 4 ]` | 12 bytes | 4 byte boundary
 `struct Z { A : ushort; B : int; C : ulong; }` | `[ A : 2 ][ Padding : 2 ][ B : 4 ][ C : 8 ]` | 16 bytes | 8 byte boundary
 
-How might these look when in a vector? Keep in mind that the beginning of the struct must be aligned to that of its largest member?
+How might these look when in a vector? Keep in mind that the beginning of the struct must be aligned to that of its largest member.
 
 FBS        |     Layout      | Notes
 -----------|-----------------|------------
@@ -36,7 +33,71 @@ More information is available at:
 - https://github.com/dvidelabs/flatcc/blob/master/doc/binary-format.md#structs
 - http://www.catb.org/esr/structure-packing/
 
-### todo
+### Getting Struct Information
+When deserializing a FlatBuffer struct, FlatSharp adds the following interface: `IFlaBufferAddressableStruct`. `IFlatBufferAddressableStruct` exposes 3 pieces of information:
+- The offset (index) of where the struct begins in the buffer.
+- The alignment of the struct. This corresponds to the alignment column above.
+- The flat buffer size of the struct. This corresponds to the size column above.
+
+These three pieces of information allow reading from the underlying buffer into CLR value types. A full example is available [in the samples](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example15-StructMarshalling). This sample is worth reading because it provides an example of a poorly-aligned struct.
+
+However, for this documentation, consider the following FBS schema:
+```
+table Table (fs_serializer:"Lazy") { Points : [Vec3]; }
+struct Vec3 { X : float, Y : float, Z : float }
+```
+
+We want to convert `Vec3` into `System.Numerics.Vector3`. 
+
+The process for this is:
+- Deserialize the entire table using a non-greedy deserialization method (`IFlatBufferAddressableStruct` is not added to structs in Greedy mode)
+```c#
+Table parsedTable = Table.Serializer.Parse(buffer);
+```
+
+- Test to see if the struct implements `IFlatBufferAddressableStruct`:
+```c#
+IList<Vec3> points = parsedTable.Points;
+if (points is not null && points.Count > 0)
+{
+    int count = points.Count;
+    Vec3 firstPoint = points[0];
+
+    if (firstPoint is IFlatBufferAddressableStruct addressableStruct)
+    {
+         int offset = addressableStruct.Offset;
+         int size = addressableStruct.Size;
+         int alignment = addressableStruct.Alignment;
+         
+         System.Numerics.Vector3 vec3 = ParseAsVec3(buffer, ref offset, size, alignment);
+         for (int i = 1; i < count; ++i)
+         {
+              vec3 += ParseAsVec3(buffer, ref offset, size, alignment);
+         }
+    }
+}
+```
+- Implement the method to cast the region of buffer into `Vector3`:
+```c#
+private static System.Numerics.Vector3 ParseAsVector3(Span<byte> data, ref int offset, int size, int alignment)
+{
+      // The CLR will sometimes count lengths differently than FlatBuffers. This check may
+      // not be necessary for your use case.
+      int sliceLength = Math.Max(size, Marshal.SizeOf<System.Numerics.Vector3>());
+
+      Span<byte> range = data.Slice(offset, sliceLength);
+      Span<System.Numerics.Vector3> changedSpan = MemoryMarshal.Cast<byte, System.Numerics.Vector3>(data);
+      
+      // Advance the offset cursor by the number of bytes in the vector
+      offset += size;
+
+      // Advance the offset again by how many padding bytes are necessary to bring the offset back into alignment.
+      // Again -- this may not be necessary for your use case, depending on the layout of your struct.
+      offset += FlatSharp.SerializationHelpers.GetAlignmentError(offset, alignment);
+
+      return changedSpan[0];
+}
+```
 
 We are looking to interpret segments of our FlatBuffer as `System.Numerics.Vector3` items. Note that `Vector3` is laid out the same as we declared our FlatBuffer `Vec3` struct (this is very important!)
 
