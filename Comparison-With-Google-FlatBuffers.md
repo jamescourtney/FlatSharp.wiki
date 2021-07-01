@@ -35,7 +35,7 @@ In terms of FlatBuffer features, there is a ton of overlap between the implement
 FlatSharp and the main FlatBuffer library differ substantially in how they are implemented:
 
 #### Buffer Build Direction
-FlatSharp builds buffers front-to-back, while the Google implementation builds them back-to-front. Interestingly, the leaf nodes of the object graph end up at the end of the buffer in both implementations. However, the serialized bits will not be identical between the two implementations.
+FlatSharp builds buffers front-to-back, while the Google implementation builds them back-to-front. Interestingly, the leaf nodes of the object graph tend to end up at the end of the buffer in both implementations. However, the serialized bits will not be identical between the two implementations. The FlatBuffer format is flexible enough to allow many different binary representations of the same message.
 
 #### Support for `Memory<T>` and `Span<T>`
 FlatSharp was built from the ground up to have first-class support for `Memory<T>` and `Span<T>`. The Google implementation includes some support for `Span<T>`, but the main buffer builder still depends on byte arrays.
