@@ -1,17 +1,16 @@
 Sometimes it is convenient to have value-type semantics with FlatBuffer structs. Unfortunately, FlatSharp only deserializes data into classes. The class-based deserialization is generally perferable to struct-based serialization in terms of features, flexibility, and performance. However, there are some cases (SIMD processing, GPU interop, etc) where it can be convenient to actually have value-type semantics.
 
-This wiki page details how you can use some extra information that FlatSharp provides to convert segments of your raw FlatBuffers into value-type structs using logic similar to `reinterpret_cast`. Note that this operation is unsafe and should be done only if the requirements of your application demand it and it can be supported with thorough testing. In other words, FlatSharp is giving you a tool; don't use it to cut off your arm!
+### Warning
+This wiki page details how you can use some extra information that FlatSharp provides to convert segments of your raw FlatBuffers into value-type structs using logic similar to `reinterpret_cast`. Note that this operation is unsafe and should be done only if the requirements of your application demand it and it can be supported with thorough testing. In other words, FlatSharp is giving you a tool; please don't use it to cut off your arm!
 
 ### Prerequisites
 - FlatSharp version 5.5.0 or greater
 - A struct deserialized using a non-Greedy parser (`Lazy`/`PropertyCache`/`VectorCache` all work)
-- The following FBS file:
-
 
 ### Background
 To understand how this works, it is important to understand how FlatBuffers lays out structs in the buffer. FlatBuffer structs are fixed-size blocks of data. The struct itself has alignment equal to its largest member, and items within a struct are aligned according to their natural alignment.
 
-A couple of examples:
+A few examples:
 FBS        |     Layout      | Total size | Alignment
 -----------|-----------------|------------|------------
 `struct W { A : byte; B : ulong; }` | `[ A : 1 ][ Padding : 7 ][ B : 8 ]` | 16 bytes | 8 byte boundary
@@ -37,19 +36,22 @@ More information is available at:
 When deserializing a FlatBuffer struct, FlatSharp adds the following interface: `IFlaBufferAddressableStruct`. `IFlatBufferAddressableStruct` exposes 3 pieces of information:
 - The offset (index) of where the struct begins in the buffer.
 - The alignment of the struct. This corresponds to the alignment column above.
-- The flat buffer size of the struct. This corresponds to the size column above.
+- The FlatBuffer size of the struct. This corresponds to the size column above.
 
 These three pieces of information allow reading from the underlying buffer into CLR value types. A full example is available [in the samples](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example15-StructMarshalling). This sample is worth reading because it provides an example of a poorly-aligned struct.
 
-However, for this documentation, consider the following FBS schema:
+### An example
+
+As a simple example, consider the following FBS schema:
 ```
 table Table (fs_serializer:"Lazy") { Points : [Vec3]; }
 struct Vec3 { X : float, Y : float, Z : float }
 ```
-
-We want to convert `Vec3` into `System.Numerics.Vector3`. 
+Our goal is to iterate through the vector of `Vec3` instances, converting into `System.Numerics.Vector3` in the most efficient way possible.
 
 The process for this is:
+- Ensure that your FBS definition has the same layout as the value type you are targeting. `Vector3` is easy because it is just 3 floats, but more complex cases may require care and testing.
+
 - Deserialize the entire table using a non-greedy deserialization method (`IFlatBufferAddressableStruct` is not added to structs in Greedy mode)
 ```c#
 Table parsedTable = Table.Serializer.Parse(buffer);
@@ -82,22 +84,21 @@ if (points is not null && points.Count > 0)
 private static System.Numerics.Vector3 ParseAsVector3(Span<byte> data, ref int offset, int size, int alignment)
 {
       // The CLR will sometimes count lengths differently than FlatBuffers. This check may
-      // not be necessary for your use case.
+      // not be necessary for your use case. However, it is a mistake to assume that these are always equal.
       int sliceLength = Math.Max(size, Marshal.SizeOf<System.Numerics.Vector3>());
 
       Span<byte> range = data.Slice(offset, sliceLength);
       Span<System.Numerics.Vector3> changedSpan = MemoryMarshal.Cast<byte, System.Numerics.Vector3>(data);
       
-      // Advance the offset cursor by the number of bytes in the vector
+      // Advance the offset cursor by the number of bytes in the struct
       offset += size;
 
-      // Advance the offset again by how many padding bytes are necessary to bring the offset back into alignment.
-      // Again -- this may not be necessary for your use case, depending on the layout of your struct.
+      // Advance the offset again by how many padding bytes are necessary to bring the offset back into alignment
+      // for reading the next struct in the vector. This is only significant for structs that are in a vector.
+      // This may not be necessary for your use case, depending on the layout of your struct. In the Vector3 example,
+      // this is redundant since it is self-aligning.
       offset += FlatSharp.SerializationHelpers.GetAlignmentError(offset, alignment);
 
       return changedSpan[0];
 }
 ```
-
-We are looking to interpret segments of our FlatBuffer as `System.Numerics.Vector3` items. Note that `Vector3` is laid out the same as we declared our FlatBuffer `Vec3` struct (this is very important!)
-
