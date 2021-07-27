@@ -41,9 +41,13 @@ Shared Strings are disabled by default because they incur a performance penalty.
 ISerializer<DataSet> serializer = FlatBufferSerializer.Default.Compile<DataSet>()
     .WithSettings(new SerializerSettings
     {
+        // Note: it is not required to use both a shared string reader and writer. You may, for example, 
+        // enable a shared string writer without a reader. This will cause reads to happen normally, but
+        // still enable space-saving for the serialized message.
         SharedStringReaderFactory = () => SharedStringReader.CreateThreadSafe(),
         SharedStringWriterFactory = () => new SharedStringWriter(),
     });
 ```
+
 
 FlatSharp provides an implementation of ```ISharedStringWriter``` and ```ISharedStringReader```. 
