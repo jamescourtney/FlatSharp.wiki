@@ -1,3 +1,8 @@
+# Deprecated!!
+This documentation and feature is deprecated in FlatSharp 5.7.0 and is being considered for in FlatSharp 6.0.0. FlatSharp version 5.7.0 supports value type structs natively. Please use that instead.
+
+## Struct Marshalling
+
 Sometimes it is convenient to have value-type semantics with FlatBuffer structs. Unfortunately, FlatSharp only deserializes data into classes. The class-based deserialization is generally perferable to struct-based serialization in terms of features, flexibility, and performance. However, there are some cases (SIMD processing, GPU interop, etc) where it can be convenient to actually have value-type semantics.
 
 ### Warning
