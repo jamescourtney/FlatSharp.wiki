@@ -27,6 +27,8 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
 - [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
 - [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
+- [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
+- [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -433,5 +435,80 @@ public interface IService
     // Streams items bidirectionally from both client and server. Note that requestStream and responseStream should be different channels,
     // otherwise the messages will go in a loop.
     Task DuplexStreamingCall(ChannelReader<Message> requestStream, ChannelWriter<Message> responseStream, CancellationToken token);
+}
+```
+
+### fs_valueStruct
+**Description:** For a struct, indicates that FlatSharp should generate a C# `struct` instead of a C# `class`. Value structs may only contain other value types, including other value structs, scalars, and enums. Reference structs may contain value structs.
+
+**Supported Versions:** FlatSharp 5.7 and above
+
+**Valid On:** `struct` elements
+
+**Value Required:** False
+
+**Default Value:** `true`
+
+**Examples:**
+```
+struct Vec3 (fs_valueStruct)
+{
+    X : float;
+    Y : float;
+    Z : float;
+}
+```
+Generates:
+```c#
+[FlatBufferStruct]
+[StructLayout(LayoutKind.Explicit, Size = 12)]
+public struct Vec3
+{
+      [FieldOffset(0)] public float X;
+      [FieldOffset(4)] public float Y;
+      [FieldOffset(8)] public float Z;
+}
+```
+
+### fs_unsafeStructVector
+**Description:** Generates unsafe code for accessing struct vector members inside a value struct. The unsafe code is often twice as fast as the equivalent safe code, but requires compiling with `/unsafe` or adding `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` to the `.csproj` file.
+
+**Supported Versions:** FlatSharp 5.7 and above
+
+**Valid On:** Struct vector fields in value (`fs_valueStruct`) structs.
+
+**Value Required:** False
+
+**Default Value:** `true`
+
+**Examples:**
+```
+struct Sha256 (fs_valueStruct)
+{
+    Value : [ ubyte : 32 ] (fs_unsafeValueStruct);
+}
+```
+Generates:
+```c#
+public static ref byte Value_Item(ref Sha256 item, int index)
+{
+    if ((uint)index >= 32)
+    {
+        throw new IndexOutOfRangeException();
+    }
+
+    fixed (Sha256* pItem = &item)
+    {
+        byte* pByte = (byte*)pItem;
+
+        // skip to first element of vector. In this case, the vector starts at the beginning of the struct, so 0 is the answer.
+        pByte += 0;
+
+        // Skip to the index.
+        pByte += index * sizeof(global::System.Byte);
+
+        // Return the reference
+        return ref global::System.Runtime.CompilerServices.Unsafe.AsRef<global::System.Byte>(pByte);
+    }
 }
 ```
