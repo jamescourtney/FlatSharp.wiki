@@ -29,6 +29,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
 - [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
+- [fs_memoryMarshal](#fs_memoryMarshal): Control the behavior of serializing and parsing value structs.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -497,18 +498,50 @@ public static ref byte Value_Item(ref Sha256 item, int index)
         throw new IndexOutOfRangeException();
     }
 
-    fixed (Sha256* pItem = &item)
-    {
-        byte* pByte = (byte*)pItem;
+    return Unsafe.Add<byte>(ref item.__flatsharp__Value_0, index);
+}
+```
 
-        // skip to first element of vector. In this case, the vector starts at the beginning of the struct, so 0 is the answer.
-        pByte += 0;
+### fs_memoryMarshal
+**Description:** A hint to FlatSharp about how to use `MemoryMarshal.Cast` when serializing and deserializing value type structs. Value type structs have the same layout in memory as they do in the FlatBuffer, so FlatSharp can serialize and deserialize these with without going field-by-field. This is often a performance win when the number of items in a value struct is large. However, different runtimes behave differently (there are large variations in performance of this method between .NET Core 2.1, 3.1, and NET 5.0, not to mention Unity and other runtimes). To allow for users using many different targets that may have their own quirks, `fs_memoryMarshal` allows tuning the mechanism for value structs for what is most efficient for the given platform. Note that even when Memory Marshalling is enabled, FlatSharp will fall back to field-by-field deserialization in certain situations, such as big-endian architectures.
 
-        // Skip to the index.
-        pByte += index * sizeof(global::System.Byte);
+**Supported Versions:** FlatSharp 5.7.1 and above
 
-        // Return the reference
-        return ref global::System.Runtime.CompilerServices.Unsafe.AsRef<global::System.Byte>(pByte);
-    }
+**Valid On:** Value type (`fs_valueStruct`) structs.
+
+**Value Required:** False
+
+**Valid Values:**
+- Default - FlatSharp will decide whether to use `MemoryMarshal.Cast` or not, depending on the complexity of the struct.
+- Never - `MemoryMarshal.Cast` is completely disabled for the struct.
+- Serialize - `MemoryMarshal.Cast` is used for serialization, but not for parsing.
+- Parse - `MemoryMarshal.Cast` is used for parsing, but not serialization.
+- Always - `MemoryMarshal.Cast` is used for both parsing and serialization.
+
+**Default Value:** `Default`
+
+**Examples:**
+```
+struct Vec3 (fs_valueStruct, fs_memoryMarshal:"Always")
+{
+    X : float;
+    Y : float;
+    Z : float
+}
+```
+Generates (For serialization):
+```c#
+Span<byte> sizedSpan = span.Slice(offset, 12);
+if (BitConverter.IsLittleEndian) // Setting the value to "disabled" or "parse" would remove this block from the serialize method.
+{
+    var tempSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::BenchmarkCore.Vec3>(sizedSpan);
+    tempSpan[0] = value;
+}
+else
+{
+    // Write field by field. 
+    WriteFloat(spanWriter, sizedSpan, value.X, 0);
+    WriteFloat(spanWriter, sizedSpan, value.Y, 4);
+    WriteFloat(spanWriter, sizedSpan, value.Z, 8);
 }
 ```
