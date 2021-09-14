@@ -23,7 +23,6 @@ In terms of FlatBuffer features, there is a ton of overlap between the implement
 ### Notable features FlatSharp does not support:
 - FlexBuffers
 - `force_align` attribute
-- WriteThrough on Tables (structs are supported)
 - Structs as root objects (only tables can be roots)
 
 ### Notable features Google Flatbuffers does not support (C# only):
