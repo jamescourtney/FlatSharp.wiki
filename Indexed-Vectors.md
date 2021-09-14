@@ -62,6 +62,9 @@ Indexed Vectors can also be defined in FBS files:
 ```fbs
 namespace Foo;
 
+attribute "fs_setter";
+attribute "fs_vector";
+
 table Person 
 { 
     Name:string (Key, fs_setter:"PublicInit"); // generate init-only setter for immutability
