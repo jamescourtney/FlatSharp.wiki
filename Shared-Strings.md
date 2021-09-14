@@ -13,6 +13,8 @@ Shared Strings are not a compression technique, and they do not make reading or 
 ### When is it useful?
 Shared Strings are useful only in narrow cases. A canonical example is a collection of property bags:
 ```fbs
+attribute "fs_sharedString";
+
 table DataSet
 {
     Items:[Item];
@@ -30,24 +32,20 @@ table KeyValuePair
 }
 ```
 
-With a relatively small number of 'Name' values, and a large number of items, the use of Shared Strings could achieve significant space savings.
+With a relatively small number of `Name` values, and a large number of items, the use of Shared Strings could achieve significant space savings.
 
 ### How to use
 Shared Strings are disabled by default because they incur a performance penalty. To use shared strings, two steps must be taken:
 
-1) String fields must be opted in to Shared Strings. Use the ```SharedString``` type in C# or the ```fs_sharedString``` annotation in FBS files.
-2) The FlatBufferSerializer must be configured with a Shared String Reader and/or Writer:
+1) String fields must be opted in to Shared Strings. Use the `[FlatBufferItem(0, SharedString = true)]` C# or the ```fs_sharedString``` annotation in FBS files.
+2) The FlatBufferSerializer must be configured with a Shared String Writer:
 ```c#
 ISerializer<DataSet> serializer = FlatBufferSerializer.Default.Compile<DataSet>()
     .WithSettings(new SerializerSettings
     {
-        // Note: it is not required to use both a shared string reader and writer. You may, for example, 
-        // enable a shared string writer without a reader. This will cause reads to happen normally, but
-        // still enable space-saving for the serialized message.
-        SharedStringReaderFactory = () => SharedStringReader.CreateThreadSafe(),
         SharedStringWriterFactory = () => new SharedStringWriter(),
     });
 ```
 
 
-FlatSharp provides an implementation of ```ISharedStringWriter``` and ```ISharedStringReader```. 
+FlatSharp provides a default implementation of `ISharedStringWriter` that is optimized for a balance of size reduction and speed. Custom implementations using `Dictionary` are trivial and can be seen in the FlatSharp samples.
