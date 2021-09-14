@@ -67,7 +67,7 @@ attribute "fs_vector";
 
 table Person 
 { 
-    Name:string (Key, fs_setter:"PublicInit"); // generate init-only setter for immutability
+    Name:string (key, fs_setter:"PublicInit"); // generate init-only setter for immutability
     PhoneNumber:string;
 }
 
