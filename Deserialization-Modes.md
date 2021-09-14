@@ -114,8 +114,8 @@ As we see here, ```Lazy``` is as advertised. Properties will only be read as the
 to the ```InputBuffer```. Crucially, ```Lazy``` maintains a reference to the ```InputBuffer```. If your access patterns are sparse, ```Lazy``` deserialization can
 be very effective, since cycles are not wasted reading data that isn't used.
 
-### ```PropertyCache``` Deserialization
-PropertyCache can be thought of as Lazy-with-caching. The difference between ```Lazy``` and ```PropertyCache``` mode is that ```PropertyCache``` will 
+### ```Progressive``` Deserialization
+`Progressive` can be thought of as Lazy-with-caching. The difference between ```Lazy``` and ```Progressive``` mode is that ```Progressive``` will 
 [memoize](https://en.wikipedia.org/wiki/Memoization) the results of the reads from the underlying buffer.
 
 ```c#
@@ -154,11 +154,11 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
   private static float ReadIndex0Value(TInputBuffer buffer, int offset) => buffer.ReadFloat(offset);
 }
 ```
-So we see the primary difference between PropertyCache and Lazy is the addition of two fields in the generated class, as well as an ```if``` statement inside the getter.
-For repeated accesses, ```PropertyCache``` is faster than lazy at the expense of more memory. For situations where fields are accessed at most once, ```PropertyCache``` will be 
-slower than ```Lazy```.
+So we see the primary difference between `Progressive` and `Lazy` is the addition of two fields in the generated class, as well as an ```if``` statement inside the getter.
 
-Not shown in this example, ```PropertyCache``` will never preallocate vectors. If you need ```PropertyCache``` behavior with preallocated vectors, then look into the ```VectorCache``` option.
+`Progressive` is a great choice when you cannot anticipate the access patterns of your deserialized FlatBuffer. It usually won't be the fastest (though it is possible to contrive a case where it is), but it will never be the slowest. `Greedy` is not performant when only a small slice of your buffer is accessed, and `Lazy` deteriorates when elements in the buffer are accessed repeatedly.
+
+For repeated accesses, ```Progressive``` is faster than `Lazy` at the expense of more memory. For situations where fields are accessed at most once, ```Progressive``` will be slower than ```Lazy```.
 
 ### Virtual / Non-Virtual Properties
 Beginning in version 4.1.0, FlatSharp supports non-virtual properties:
@@ -219,8 +219,7 @@ public class LocationReader<TInputBuffer> : 2DLocation where TInputBuffer : IInp
 }
 ```
 
-As you can see here, it's entirely possible to mix and match virtual and non-virtual properties. In addition to performance benefits of non-virtual methods, it also allows you to
-mix-and-match greedy vs non-greedy deserialization.
+As you can see here, it's entirely possible to mix and match virtual and non-virtual properties. In addition to performance benefits of non-virtual methods, it also allows you to mix-and-match greedy vs non-greedy deserialization.
 
 ## Performance Implications
 So, we've seen what kind of code Flatsharp will generate for you depending on your configuration. When should you use which options? The best answer is, of course, to benchmark. 
@@ -237,7 +236,7 @@ Some services are read-mostly, and some are write-mostly. If you're doing more s
 ```c#
 public int Foobar { get; set; }
 ```
-There is some overhead to virtual dispatches, so non-virtual properties are faster to access than virtual ones. This means that virtual properties are slower on serialization paths and some deserialization paths. This is because when you invoke a virtual method, the your program needs to look at the vtable of the object to figure out which method to invoke, so there is one level of indirection. When a non-virtual method is invoked, the control flow jumps directly to that method. 
+There is some overhead to virtual dispatches, so non-virtual properties are faster to access than virtual ones. This means that virtual properties are slower on serialization paths and some deserialization paths. This is because when you invoke a virtual method, the CLR needs to look at the vtable of the object to figure out which method to invoke, so there is one level of indirection. When a non-virtual method is invoked, the control flow jumps directly to that method. 
 
 However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization, so if there is some data that is always read (or read in an inner loop), non-virtual properties can be a good optimization. 
 
@@ -245,9 +244,8 @@ However, non-virtual properties by their nature can only be deserialized Greedil
 Lazy is great when your access patterns are sparse and at-most-once, or your buffers are enormous. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
 Lazy also means that the deserialized objects carry references to the source buffer.
 
-#### Question 4: What about ```PropertyCache``` and ```VectorCache```?
-These two options represent a halfway point between ```Lazy``` and ```Greedy```. Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy
-mode is not appropriate.
+#### Question 4: What about ```Progressive```?
+Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy mode is not appropriate.
 
 #### Question 5: Do you have (very) large FlatBuffers?
-When dealing with large FlatBuffers, it can be very helpful to use ```Lazy```. ```Lazy``` allows progressively reading data, so that there are no allocation spikes at once as there are with ```Greedy``` and ```VectorCache```. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining ```Lazy``` with ```WriteThrough``` on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough).
+When dealing with large FlatBuffers, it can be very helpful to use ```Lazy```. ```Lazy``` allows progressively reading data, so that there are no allocation spikes at once as there are with ```Greedy``` and ```VectorCache```. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining ```Lazy``` with ```WriteThrough``` on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough). Value structs are also recommended here to reduce GC pressure.
