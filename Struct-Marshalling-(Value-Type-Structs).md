@@ -1,5 +1,5 @@
 # Deprecated!!
-This documentation and feature is deprecated in FlatSharp 5.7.0 and is being considered for removal in FlatSharp 6.0.0. FlatSharp version 5.7.0 supports value type structs natively. Please use that instead.
+This documentation and feature is deprecated in FlatSharp 5.7.0 and has been removed in FlatSharp 6.0.0. This documentation is left for posterity.
 
 ## Struct Marshalling
 
