@@ -29,10 +29,8 @@ By virtue of interfaces, ```IList<T>``` and ```IReadOnlyList<T>``` give FlatShar
 
 Deserialization Mode | Behavior | Actual Type
 -----|--------------------------|--------
-```Lazy``` | Elements are instantiated on-demand. A ```new T()``` is created for each element accessed. | ```FlatBufferList<T>```
-```PropertyCache``` | Elements are instantiated on-demand. A ```new T()``` is created for each element accessed. This is to avoid large array allocations. | ```FlatBufferList<T>```
-```VectorCache``` | New vector is allocated and initialized the first time the ```Vector``` property is accessed. The elements of the array access their data according to ```VectorCache``` rules. | ```ReadOnlyCollection<T>```
-```VectorCacheMutable``` | Same as ```VectorCache```. | ```List<T>```
+```Lazy``` | Elements are instantiated on-demand. A ```new T()``` is created for each element accessed. | ```FlatBufferVector<T>```
+```Progressive``` | Items are allocated as they are accessed and cached. Uses a sparse array internally. | ```FlatBufferProgressiveVector<T>```
 ```Greedy``` | New Array allocated and recursively initialized at deserialization time. The elements of the array are greedily initialized.| ```ReadOnlyCollection<T>```
 ```GreedyMutable``` | Same as ```Greedy```. | ```List<T>```
 
@@ -43,27 +41,21 @@ Arrays are the simplest vector type. However, Arrays do not allow FlatSharp to b
 
 Deserialization Mode | Behavior 
 -----|--------------------------
-```Lazy``` | New Array allocated and fully initialized each time the ```Vector``` property is accessed. The elements of the array access their data lazily.
-```PropertyCache``` | New Array allocated and initialized the first time the ```Vector``` property is accessed. The elements of the array access their data according to ```PropertyCache``` rules.
-```VectorCache``` | New Array allocated and initialized the first time the ```Vector``` property is accessed. The elements of the array access their data according to ```VectorCache``` rules.
+```Lazy``` | Error. Arrays are not supported with `Lazy` serializers.
+```Progressive``` | Error. Arrays are not supported with `Progressive` serializers.
 ```Greedy``` | New Array allocated and recursively initialized at deserialization time. The elements of the array are greedily initialized.
+`GreedyMutable` | Same as `Greedy`.
 
 **When to consider Arrays**: 
 - You need fastest possible access to a vector of data. The CLR overhead for accessing array members is nearly nothing. Be sure and measure the overhead of ```IList``` first.
 - When using ```Greedy``` deserialization. The vector is going to be allocated no matter what in this mode, so arrays can make sense.
 
-**When not to use Arrays**: 
-- You are using the ```Lazy```deserialization option. This will force a new array allocation each time the vector is accessed through the table.
-- The vectors are very large. Arrays must be allocated all at once and can't be initialized lazily like ```IList```.
-
-**Other Notes**:
-
-Arrays in .NET are mutable. However, any changes will **not** be reflected back into the source buffer. When using Deserialization Modes other than ```Lazy```, array mutations will be visible to other readers (but not written to the buffer).
-
 ## Memory
-FlatSharp exposes a final kind of vector: ```Memory<byte>``` and ```ReadOnlyMemory<byte>```. These two are special because they allow returning a reference into the ```IInputBuffer``` used to deserialize the original object. 
+FlatSharp exposes a final kind of vector: `Memory<byte>` and `ReadOnlyMemory<byte>`. These two are special because they allow returning a reference into the `IInputBuffer` used to deserialize the original object. 
 
 ```fbs
+attribute "fs_vector";
+
 table Packet {
    Source:string;
    Destination:string;
