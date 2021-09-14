@@ -1,7 +1,7 @@
 FlatSharp does its best to support creating immutable objects, or immutable properties within objects. Immutability is a useful programming practice in some scenarios, so FlatSharp does its best to help.
 
 ### Deserialization Modes
-Most deserialized items in FlatSharp are immutable. The exceptions are objects deserialized using the ```GreedyMutable``` (the default) or ```VectorCacheMutable``` options. All other options will throw a ```NotMutableException``` when trying to modify a deserialized object.
+Most deserialized items in FlatSharp are immutable. The exception is objects deserialized using the ```GreedyMutable``` option. All other options will throw a ```NotMutableException``` when trying to modify a deserialized object.
 
 ### Defining Immutable Tables and Structs
 
@@ -114,6 +114,10 @@ public class Location
 An FBS file for the example above looks like:
 
 ```fbs
+attribute "fs_defaultCtor";
+attribute "fs_nonVirtual";
+attribute "fs_setter";
+
 table Person (fs_defaultCtor:"None")
 {
    Name:string (fs_setter:"None");
