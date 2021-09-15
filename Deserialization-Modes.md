@@ -146,7 +146,7 @@ public class LocationReader<TInputBuffer> : Location where TInputBuffer : IInput
       return this.index0Value;
     }
     
-    // PropertyCache is always immutable.
+    // Progressive is always immutable (unless using write through)
     set => throw new NotMutableException();
   }
   
@@ -174,7 +174,7 @@ public class 2DLocation
 
 How does FlatSharp generate code for this scenario? The rules are:
 - Any non-virtual properties are deserialized greedily. There is no way around this since FlatSharp cannot override these properties.
-- Any virtual properties are deserialized according to the deserialization option. In the example below, we're assuming ```PropertyCache``` was used.
+- Any virtual properties are deserialized according to the deserialization option. In the example below, we're assuming ```Progressive``` was used.
 
 ```c#
 public class LocationReader<TInputBuffer> : 2DLocation where TInputBuffer : IInputBuffer
@@ -210,7 +210,6 @@ public class LocationReader<TInputBuffer> : 2DLocation where TInputBuffer : IInp
       return this.index0Value;
     }
     
-    // PropertyCache is always immutable.
     set => throw new NotMutableException();
   }
   
@@ -245,7 +244,7 @@ Lazy is great when your access patterns are sparse and at-most-once, or your buf
 Lazy also means that the deserialized objects carry references to the source buffer.
 
 #### Question 4: What about ```Progressive```?
-Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy mode is not appropriate.
+Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy mode is not appropriate. For repeated accesses, `Progressive` mode approaches the speed of `Greedy` and is much faster than `Lazy`. For sparse accesses, it is only a small bit slower than `Lazy` and much faster than `Greedy`. These characteristics make it a great choice for nearly all scenarios.
 
 #### Question 5: Do you have (very) large FlatBuffers?
 When dealing with large FlatBuffers, it can be very helpful to use ```Lazy```. ```Lazy``` allows progressively reading data, so that there are no allocation spikes at once as there are with ```Greedy```. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining ```Lazy``` with ```WriteThrough``` or by-value structs on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough).
