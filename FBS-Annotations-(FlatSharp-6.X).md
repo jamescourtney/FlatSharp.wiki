@@ -56,7 +56,7 @@ table LazyTable (fs_serializer:"Lazy") { Value : int; }
 ```
 
 ### fs_nonVirtual
-**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining. NonVirtual properties are incompatible with many other options, such as ```fs_writeThrough```.
+**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining. NonVirtual properties are incompatible with many other options, such as ```fs_writeThrough```. Additionally, non-virtual properties are always deserialized greedily (even if used in `Lazy` or `Progressive` mode).
 
 **Valid On:** Tables, Structs, and Fields
 
@@ -79,7 +79,7 @@ table MyTable (fs_nonVirtual)
 ```
 
 ### fs_setter
-**Description:** Controls how a property setter is generated for the given field. This, along with the ```fs_defaultCtor``` attribute
+**Description:** Controls how a property setter is generated for the given field. This, along with the `fs_defaultCtor` attribute
 can assist in defining immutable objects.
 
 **Valid On:** Fields
@@ -161,7 +161,7 @@ table MyTable
 ```
 
 ### fs_sortedVector
-**Description:** Controls whether a given vector is sorted at serialization time. Sorted Vectors must contain tables, and the tables must have a single field with the ```Key``` attribute.
+**Description:** Controls whether a given vector is sorted at serialization time. Sorted Vectors must contain tables, and the tables must have a single field with the `key` attribute.
 
 **Valid On:** Vector fields
 
@@ -182,22 +182,14 @@ table MyTable
 
 table ItemTable
 {
-   Value : string (Key);
+   Value : string (key);
 }
 ```
 
-### Key
+### key
 **Description:** Indicates that the field in a given table that should be used as the sort key when the table is used as the item of a sorted vector.
 
 **Valid On:** Table fields of type string, int8, uint8, int16, uint16, int32, uint32, int64, uint64, float, or double.
-
-**Value Required:** False
-
-**Default Value:** True
-
-**Valid Values:**
-- True
-- False
 
 **Examples:**
 ```
@@ -208,12 +200,12 @@ table MyTable
 
 table ItemTable
 {
-   Value : string (Key);
+   Value : string (key);
 }
 ```
 
 ### fs_sharedString
-**Description:** The given string field or string vector should deduplicated when serializing. Note that simply enabling SharedStrings is not enough to enable string sharing. Please refer to the Shared Strings page for more information.
+**Description:** The given string field or string vector should be deduplicated when serializing. Note that simply enabling SharedStrings is not enough to enable string sharing. Please refer to the Shared Strings page for more information.
 
 **Valid On:** String fields and String Vectors in tables.
 
@@ -249,7 +241,7 @@ table MyTable
 **Valid Values:**
 - "Public"
 - "PublicObsolete"
-- "None", when used on tables. Invalid on structs.
+- "None" (on tables only)
 
 **Examples:**
 ```
@@ -261,11 +253,9 @@ struct MyStruct (fs_defaultCtor:"PublicObsolete") { Value : int }
 ```
 
 ### id
-**Description:** Controls the ID (index) of fields in a FlatBuffer table. This allows declaring items out of order. The ```id``` attribute is an all-or-none proposition; it is not possible to only declare ```id``` on some fields.
+**Description:** Controls the ID (index) of fields in a FlatBuffer table. This allows declaring items out of order. The `id` attribute is an all-or-none proposition; it is not possible to only declare `id` on some fields.
 
 **Valid On:** Table fields
-
-**Value Required:** False
 
 **Examples:**
 ```
@@ -281,8 +271,6 @@ table MyTable
 
 **Valid On:** Table fields
 
-**Value Required:** False
-
 **Examples:**
 ```
 table MyTable
@@ -293,11 +281,9 @@ table MyTable
 ```
 
 ### required
-**Description:** Indicates that a table field is required. If not set, required fields will throw an exception when serializing and parsing (depending on the deserialization mode, the exception may be thrown at time of access). When a field has the ```required``` attribute, FlatSharp will not generate a nullable reference type annotation to convey this intent.
+**Description:** Indicates that a table field is required. If not set, required fields will throw an exception when serializing and parsing (depending on the deserialization mode, FlatSharp may not observe a `required` field is missing until it is accessed). When a field has the `required` attribute, FlatSharp will not generate a nullable reference type annotation to convey this intent.
 
 **Valid On:** Non-scalar Table fields
-
-**Value Required:** False
 
 **Examples:**
 ```
@@ -309,11 +295,9 @@ table MyTable
 ```
 
 ### bit_flags
-**Description:** Indicates that an enum should be a set of bit flags. Enums with this attribute carry the ```[Flags]``` attribute.
+**Description:** Indicates that an enum should be a set of bit flags. Enums with this attribute carry the `[Flags]` attribute.
 
 **Valid On:** Enums
-
-**Value Required:** False
 
 **Examples:**
 ```
@@ -329,7 +313,7 @@ enum MyEnum : ubyte (bit_flags)
 ### fs_forceWrite
 **Description:** Indicates that FlatSharp should explicitly serialize scalar fields into the buffer, even when they match the default value. This setting has the side-effect of suppressing FlatSharp's equality comparison when serializing, which will make serialize operations slightly faster.
 
-**Valid On:** Table and Scalar Table Fields
+**Valid On:** Scalar Table Fields
 
 **Value Required:** False
 
@@ -361,7 +345,9 @@ table MyTable (fs_forceWrite)
 
 **Valid On:**:
 WriteThrough is only supported when using `Progressive` or `Lazy` mode. `Greedy`/`GreedyMutable` are unsupported.
-- Reference struct fields
+
+WriteThrough is supported in the following contexts:
+- Fields inside reference structs
 - Table fields of value structs
 - Vectors of value structs
 
@@ -399,6 +385,7 @@ table MyTable
      Property : ValueStruct (fs_writeThrough, required);
 
      // Items in this vector can be saved back to the buffer by assigning to an index.
+     // Write through does not allow modifying the number of items in the vector -- only overwriting them.
      Vector : [ ValueStruct ] (fs_writeThrough); 
 }
 
@@ -409,13 +396,11 @@ struct ValueStruct (fs_valueStruct)
 ```
 
 ### fs_rpcInterface
-**Description:** Indicates that FlatSharp should generate and implement interfaces for gRPC clients based on `Channel<T>`. This can assist in creating abstracted interfaces that do not directly depend on gRPC for mocking purposes and other RPC implementations. This only impacts client definitions. Server RPC definitions are still tightly coupled to gRPC.
+**Description:** Indicates that FlatSharp should generate and implement interfaces for gRPC clients based on `Channel<T>`. This can assist in creating abstracted interfaces that do not directly depend on gRPC. This only impacts client definitions. Server RPC definitions are still tightly coupled to gRPC.
 
 **Valid On:** gRPC `rpc_service` elements.
 
 **Value Required:** False
-
-**Default Value:** `I{RpcServiceName}`
 
 **Examples:**
 ```
@@ -482,7 +467,7 @@ public struct Vec3
 ```
 
 ### fs_unsafeStructVector
-**Description:** Generates unsafe code for accessing struct vector members inside a value struct. The unsafe code is often twice as fast as the equivalent safe code, but requires compiling with `/unsafe` or adding `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` to the `.csproj` file.
+**Description:** Generates unsafe code for accessing struct vector members inside a value struct. The unsafe code is often twice as fast as the equivalent safe code.
 
 **Valid On:** Struct vector fields in value (`fs_valueStruct`) structs.
 
@@ -511,7 +496,7 @@ public static ref byte Value_Item(ref Sha256 item, int index)
 ```
 
 ### fs_memoryMarshal
-**Description:** A hint to FlatSharp about how to use `MemoryMarshal.Cast` when serializing and deserializing value type structs. Value type structs have the same layout in memory as they do in the FlatBuffer, so FlatSharp can serialize and deserialize these with without going field-by-field. This is often a performance win when the number of items in a value struct is large. However, different runtimes behave differently (there are large variations in performance of this method between .NET Core 2.1, 3.1, and NET 5.0, not to mention Unity and other runtimes). To allow for users using many different targets that may have their own quirks, `fs_memoryMarshal` allows tuning the mechanism for value structs for what is most efficient for the given platform. Note that even when Memory Marshalling is enabled, FlatSharp will fall back to field-by-field deserialization in certain situations, such as big-endian architectures.
+**Description:** A hint to FlatSharp about how to use `MemoryMarshal.Cast` when serializing and deserializing value type structs. Value type structs have the same layout in memory as they do in the FlatBuffer, so FlatSharp can serialize and deserialize these without going field-by-field. This is often a performance win when the number of items in a value struct is large. However, there are large variations in performance of this method between .NET Core 2.1, 3.1, and NET 5.0, not to mention Unity and other runtimes. To allow for users using many different targets that may have their own quirks, `fs_memoryMarshal` allows tuning the mechanism for value structs for what is most efficient for the given platform. Note that even when Memory Marshalling is enabled, FlatSharp will fall back to field-by-field deserialization in certain situations, such as big-endian architectures.
 
 **Valid On:** Value type (`fs_valueStruct`) structs.
 
@@ -532,7 +517,7 @@ struct Vec3 (fs_valueStruct, fs_memoryMarshal:"Always")
 {
     X : float;
     Y : float;
-    Z : float
+    Z : float;
 }
 ```
 Generates (For serialization):
