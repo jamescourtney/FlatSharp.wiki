@@ -1,5 +1,4 @@
-FlatSharp is a completely independent implementation of the FlatBuffer format. This means implementations of:
-- FBS Parser
+FlatSharp is a mostly independent implementation of the FlatBuffer format. This means implementations of:
 - Code gen
 - Runtime
 
@@ -7,6 +6,7 @@ There is good and bad about this.
 - Good: FlatSharp is highly optimized for C# and C# scenarios
 - Good: FlatSharp can include features that only make sense in C#
 - Bad: FlatSharp can sometimes trail the canonical implementation as new features are added.
+- Good/Bad: FlatSharp uses the official `flatc` compiler as an FBS parser, so custom grammar extensions are not possible. However, there is no risk of FlatSharp and `flatc` having different opinions about the semantics of a given FBS file, so compatibility is increased.
 
 In terms of FlatBuffer features, there is a ton of overlap between the implementations:
 
