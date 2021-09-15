@@ -205,7 +205,7 @@ table ItemTable
 ```
 
 ### fs_sharedString
-**Description:** The given string field or string vector should be deduplicated when serializing. Note that simply enabling SharedStrings is not enough to enable string sharing. Please refer to the Shared Strings page for more information.
+**Description:** The given string field or string vector should be deduplicated when serializing. The shared string writer used in FlatSharp is configurable -- please refer to the Shared Strings page of this wiki for details.
 
 **Valid On:** String fields and String Vectors in tables.
 
