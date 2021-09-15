@@ -1,4 +1,4 @@
-FlatSharp can be run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time.
+FlatSharp can be run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time. The FlatSharp compiler targets `netcoreapp3.1` and `net5.0`, which are just the runtimes necessary to execute the compiler, and has no bearing on the code the compiler generates. The FlatSharp compiler generates code that can run inside .NET Framework, .NET Standard 2.0+, or .NET Core 2.1+.
 
 ### Adding FBS files
 FBS files must be opted into the compiler:
