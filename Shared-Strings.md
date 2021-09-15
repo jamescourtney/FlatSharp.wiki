@@ -34,7 +34,11 @@ table KeyValuePair
 
 With a relatively small number of `Name` values, and a large number of items, the use of Shared Strings could achieve significant space savings.
 
-### How to use
+### How to use (FlatSharp 6)
+1) Shared strings must be declared as such: Use the `[FlatBufferItem(0, SharedString = true)]` C# or the ```fs_sharedString``` annotation in FBS files (see above).
+2) Optionally -- configure the shared string writer using `ISerializer<T>.WithSettings(...)`. The FlatSharp shared string writer is used by default, however, you may inject your own custom shared string writer or remove the shared string writer entirely.
+
+### How to use (FlatSharp 5 and below)
 Shared Strings are disabled by default because they incur a performance penalty. To use shared strings, two steps must be taken:
 
 1) String fields must be opted in to Shared Strings. Use the `[FlatBufferItem(0, SharedString = true)]` C# or the ```fs_sharedString``` annotation in FBS files.
