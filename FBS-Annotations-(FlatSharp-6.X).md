@@ -523,7 +523,7 @@ struct Vec3 (fs_valueStruct, fs_memoryMarshal:"Always")
 Generates (For serialization):
 ```c#
 Span<byte> sizedSpan = span.Slice(offset, 12);
-if (BitConverter.IsLittleEndian) // Setting the value to "disabled" or "parse" would remove this block from the serialize method.
+if (BitConverter.IsLittleEndian) // Setting the value to "Never" or "Parse" would remove this block from the serialize method.
 {
     var tempSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::BenchmarkCore.Vec3>(sizedSpan);
     tempSpan[0] = value;
