@@ -36,4 +36,4 @@ There are pros and cons to both runtime and compile-time execution modes:
 - Compiled mode supports gRPC service definitions.
 - Compiled mode supports IL2CPP and Mono AOT for full native code compilation.
    - Note: While full AOT mode is supported, those wishing to define their own implementations for ```IInputBuffer``` or ```ISpanWriter``` may need to help the compiler see that those types are indeed used in generic methods. [This page](https://docs.unity3d.com/Manual/ScriptingRestrictions.html) from the Unity documentation helps illustrate the problem, which is not unique to FlatSharp.
-- Compiled mode can generate some useful things for you, such as [Copy Constructors](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example06-CopyConstructors) and [Union classes](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example09-Unions).
+- Compiled mode can generate some useful things for you, such as [Copy Constructors](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example06-CopyConstructors) and [Union types](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example09-Unions).
