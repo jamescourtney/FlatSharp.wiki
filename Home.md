@@ -1,7 +1,7 @@
 This wiki is the primary source of documentation for FlatSharp. 
 
 ### FlatBuffers
-FlatBuffers are a serialization format that enable extensibility and zero-copy deserialization. FlatBuffers has support for lots of languages and is a cool piece of technology.
+FlatBuffers is a serialization format that enable extensibility and zero-copy deserialization. FlatBuffers has support for lots of languages and is a cool piece of technology.
 
 Lots of great information about FlatBuffers can be found on the Google FlatBuffers page:
 - [FlatBuffers Home Page](https://google.github.io/flatbuffers/)
