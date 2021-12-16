@@ -8,8 +8,7 @@ Most deserialized items in FlatSharp are immutable. The exception is objects des
 FlatSharp also supports defining immutable tables and structs, using a few different patterns:
 
 #### Init-Only Properties (C# 9)
-If you're using C# 9, FlatSharp versions 5 and above support Init Only properties declared with the following patterns. This is the preferred way
-to make properties immutable in C# 9.
+If you're using C# 9, FlatSharp versions 5 and above support Init Only properties declared with the following patterns. This is the preferred way to make properties immutable in C# 9. Note: to define init-only properties using the FlatSharp compiler, you must have the `net5.0` SDK or greater installed.
 ```c#
 // FBS annotation: fs_setter:"Init"
 public virtual string MyProperty { get; init; }
