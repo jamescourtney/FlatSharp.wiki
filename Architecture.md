@@ -23,7 +23,7 @@ The FlatSharp type model is complex and is the core of what FlatSharp does. The 
 
 Code Generation is done with interpolated strings. While this isn't efficient, it's a one-time tax per root type. Of interest, a separate in-memory assembly is loaded per root type. So if tables `A` and `B` both contain `C`, code to serialize and parse `C` will be emitted twice.
 
-### FlatSharp Compiler
+## FlatSharp Compiler
 
 The compiler was an addition to FlatSharp after the initial work to support attribute-based serialization. The compiler is "dumb", in the sense that it doesn't deeply understand much about FlatBuffers. The FlatSharp compiler's job is to:
 
