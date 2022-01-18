@@ -21,7 +21,7 @@ Implementations of `IInputBuffer` should be straightforward, but you are encoura
 - FlatBuffers integers are encoded as little-endian. Consider whether your implementation will work well on big-endian architectures, or if this applies to you at all.
 
 #### ISpanWriter
-`ISpanWriter` what FlatSharp uses to write data to a buffer when serializing. FlatSharp includes a single implementation of `ISpanWriter` predictably named `SpanWriter`. `SpanWriter` is a thin wrapper around `BinaryPrimitives`. While most customers won't need to implement `ISpanWriter` themselves, those who do are encouraged to:
+`ISpanWriter` is what FlatSharp uses to write data to a buffer when serializing. FlatSharp includes a single implementation of `ISpanWriter` predictably named `SpanWriter`. `SpanWriter` is a thin wrapper around `BinaryPrimitives`. While most customers won't need to implement `ISpanWriter` themselves, those who do are encouraged to:
 - Use structs instead of classes. Again, this allows the JIT to devirtualize the method calls.
 - Consider endianness of the platform.
 
