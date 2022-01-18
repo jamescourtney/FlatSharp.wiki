@@ -4,6 +4,27 @@ FlatSharp intentionally does not expose any type or semantics not present in Fla
 
 However, there are some extensibility points in FlatSharp that users may take advantage of.
 
+### I/O Interfaces
+
+#### IInputBuffer
+The `IInputBuffer` interface is what FlatSharp uses when deserializing. FlatSharp provides the following implementations of `IInputBuffer`:
+- `ArrayInputBuffer`, for `byte[]` arrays.
+- `ArraySegmentInputBuffer`, for `ArraySegment<byte>`.
+- `MemoryInputBuffer`, for `Memory<T>`.
+- `ReadOnlyMemoryInputBuffer`, for `ReadOnlyMemory<T>`.
+
+You should use the most specific type that you can. That is -- don't use `MemoryInputBuffer` for a regular byte array. This is because `array.AsMemory().Span` is slower than `array.AsSpan()`.
+
+Implementations of `IInputBuffer` should be straightforward, but you are encouraged to consider the following:
+- `IInputBuffer`s should be C# structs instead of classes. This allows the JIT to devirtualize all of the method calls.
+- If using FlatSharp 6.1.0 or greater, implement `IInputBuffer2` as well. Though this is not required, it provides a few methods that help FlatSharp accelerate certain workflows, such as write through.
+- FlatBuffers integers are encoded as little-endian. Consider whether your implementation will work well on big-endian architectures, or if this applies to you at all.
+
+#### ISpanWriter
+`ISpanWriter` what FlatSharp uses to write data to a buffer when serializing. FlatSharp includes a single implementation of `ISpanWriter` predictably named `SpanWriter`. `SpanWriter` is a thin wrapper around `BinaryPrimitives`. While most customers won't need to implement `ISpanWriter` themselves, those who do are encouraged to:
+- Use structs instead of classes. Again, this allows the JIT to devirtualize the method calls.
+- Consider endianness of the platform.
+
 ### Type Model
 The core of FlatSharp is the Type Model. Each CLR `Type` that FlatSharp supports has an associated `ITypeModel`. That is, there is an `ITypeModel` implementation for `byte[]`, just like there is for `YourTable`.
 
