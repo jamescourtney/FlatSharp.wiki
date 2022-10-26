@@ -29,6 +29,8 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
 - [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
 - [fs_memoryMarshal](#fs_memoryMarshal): Control the behavior of serializing and parsing value structs.
+- [fs_extern](#fs_extern): Allows defining value types as "external" to allow reuse from other libraries.
+- [fs_literalName](#fs_literalName): Tells FlatSharp not to normalize or otherwise adjust field names.
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -534,5 +536,60 @@ else
     WriteFloat(spanWriter, sizedSpan, value.X, 0);
     WriteFloat(spanWriter, sizedSpan, value.Y, 4);
     WriteFloat(spanWriter, sizedSpan, value.Z, 8);
+}
+```
+
+### fs_extern
+**Description:** For some cases, such as Unity, it may be valuable to reuse existing value types from other libraries. A common example would be `System.Numerics.Vector3`. Defining a value struct as "external" allows FlatSharp to generate code to interoperate with types not defined in a .FBS schema. This feature will *only* work on little endian architectures, such as x86/x64. Running on a big endian machine will result in a runtime exception.
+
+**FlatSharp Versions:** 7 and above.
+
+**Valid On:** Value-type structs (`fs_valueStruct`).
+
+**Example:**
+```
+struct Vec3 (fs_valueStruct, fs_extern:"System.Numerics.Vector3")
+{
+    X : float32; 
+    Y : float32;
+    Z : float32;
+}
+```
+
+**Remarks:**
+This feature is not without risk. FlatSharp can only validate two things:
+- The size of the external struct is equal to the size of the declared schema, and will throw a runtime exception if not.
+- The machine is a little-endian architecture.
+
+FlatSharp will not validate:
+- That the layout of the external struct matches the layout of the schema struct.
+- That the data is properly aligned.
+- That the data is well-formed.
+
+As such, this is a "use at your own risk" feature that should only be considered alongside extensive testing.
+
+### fs_literalName
+**Description:** Instructs FlatSharp not to normalize or otherwise adjust a table or struct field name.
+
+**FlatSharp Versions:** 7 and above.
+
+**Valid On:** Tables, structs, and fields.
+
+**Default Value:** `true`
+
+**Value Required:** false
+
+**Example:**
+```
+table MyTable (fs_literalName) // all members left alone
+{
+   literal_field : int (fs_literalName:"false"); // LiteralField
+   normalized_field : int; // normalized_field
+}
+
+struct MyStruct
+{
+   literal_field : int (fs_literalName); // literal_field
+   normalized_field : int; // NormalizedField
 }
 ```
