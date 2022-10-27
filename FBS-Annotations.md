@@ -29,7 +29,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
 - [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
 - [fs_memoryMarshal](#fs_memoryMarshal): Control the behavior of serializing and parsing value structs.
-- [fs_extern](#fs_extern): Allows defining value types as "external" to allow reuse from other libraries.
+- [fs_external](#fs_external): Allows defining value types as "external" to allow reuse from other libraries.
 - [fs_literalName](#fs_literalName): Tells FlatSharp not to normalize or otherwise adjust field names.
 
 ### fs_serializer
