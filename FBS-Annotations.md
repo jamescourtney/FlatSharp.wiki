@@ -539,7 +539,7 @@ else
 }
 ```
 
-### fs_extern
+### fs_external
 **Description:** For some cases, such as Unity, it may be valuable to reuse existing value types from other libraries. A common example would be `System.Numerics.Vector3`. Defining a value struct as "external" allows FlatSharp to generate code to interoperate with types not defined in a .FBS schema. This feature will *only* work on little endian architectures, such as x86/x64. Running on a big endian machine will result in a runtime exception.
 
 **FlatSharp Versions:** 7 and above.
@@ -548,7 +548,7 @@ else
 
 **Example:**
 ```
-struct Vec3 (fs_valueStruct, fs_extern:"System.Numerics.Vector3")
+struct Vec3 (fs_valueStruct, fs_external:"System.Numerics.Vector3")
 {
     X : float32; 
     Y : float32;
