@@ -2,35 +2,44 @@
 
 FlatSharp supports the general FBS syntax. It does not implement every feature, but tries to warn you in those cases. It also supports some custom extensions that are specific to FlatSharp schemas. Those are documented here. All flatsharp attributes are prefixed with "fs_" to avoid conflicting with other .FBS compilers.
 
-**Standard FBS attributes**
+### Standard FBS attributes
+
+#### Supported
 - [key](#key)
 - [id](#id)
 - [deprecated](#deprecated)
 - [required](#required)
 - [bit_flags](#bit_flags)
 
-**Unsupported Standard FBS attributes**
+#### Not Supported
 - force_align
 - flexbuffer
 - hash
 - original_order
 
-**FlatSharp FBS Extensions**
+### FlatSharp FBS Extensions
+
+#### Common Options
+- [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
+- [fs_literalName](#fs_literalName): Tells FlatSharp not to normalize or otherwise adjust field names.
 - [fs_serializer](#fs_serializer): Controls compile-time serializer generation
+- [fs_sharedString](#fs_sharedString): Controls Shared Strings.
+- [fs_sortedVector](#fs_sortedVector): Controls whether table vectors are sorted or not.
+- [fs_vector](#fs_vector): Controls the type of vectors (arrays/lists/memory).
+- [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
+
+#### Generated Code Options
 - [fs_nonVirtual](#fs_nonVirtual): Controls whether properties are virtual or not.
 - [fs_defaultCtor](#fs_defaultCtor): Controls how and if default constructors are generated.
-- [fs_vector](#fs_vector): Controls the type of vectors (arrays/lists/memory).
-- [fs_sortedVector](#fs_sortedVector): Controls whether table vectors are sorted or not.
 - [fs_setter](#fs_setter): Controls how property setters are generated.
-- [fs_sharedString](#fs_sharedString): Controls Shared Strings.
-- [fs_forceWrite](#fs_forceWrite): Tells FlatSharp to always serialize scalar fields, even if they match the default value.
-- [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
 - [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
+
+#### Value Structs
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
+- [fs_unsafeExternal](#fs_unsafeExternal): Allows defining value types as "external" to allow reuse from other libraries.
 - [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
 - [fs_memoryMarshal](#fs_memoryMarshal): Control the behavior of serializing and parsing value structs.
-- [fs_external](#fs_external): Allows defining value types as "external" to allow reuse from other libraries.
-- [fs_literalName](#fs_literalName): Tells FlatSharp not to normalize or otherwise adjust field names.
+
 
 ### fs_serializer
 **Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
@@ -539,7 +548,7 @@ else
 }
 ```
 
-### fs_external
+### fs_unsafeExternal
 **Description:** For some cases, such as Unity, it may be valuable to reuse existing value types from other libraries. A common example would be `System.Numerics.Vector3`. Defining a value struct as "external" allows FlatSharp to generate code to interoperate with types not defined in a .FBS schema. This feature will *only* work on little endian architectures, such as x86/x64. Running on a big endian machine will result in a runtime exception.
 
 **FlatSharp Versions:** 7 and above.
@@ -548,7 +557,7 @@ else
 
 **Example:**
 ```
-struct Vec3 (fs_valueStruct, fs_external:"System.Numerics.Vector3")
+struct Vec3 (fs_valueStruct, fs_unsafeExternal:"System.Numerics.Vector3")
 {
     X : float32; 
     Y : float32;
