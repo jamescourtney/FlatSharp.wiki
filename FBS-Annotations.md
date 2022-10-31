@@ -230,10 +230,7 @@ table ItemTable
 ```
 table MyTable
 { 
-   // Generates an IList<SharedString> vector
    Value  : [string] (fs_sharedString);
-   
-   // Generates a SharedString field
    Value2 : string (fs_sharedString); 
 }
 ```
