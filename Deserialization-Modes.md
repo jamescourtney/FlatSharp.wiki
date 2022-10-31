@@ -4,18 +4,27 @@ Deserialization Modes are the primary configuration knob that FlatSharp exposes,
 Before we get into a full breakdown of the different performance options, it's useful to have some context on how FlatSharp actually works.
 FlatSharp treats tables and structs similiarly internally. Let's pretend we have this struct:
 
+```fbs
+struct Location
+{
+    X : float;
+    Y : float;
+    Z : float;
+}
+```
+
+FlatSharp will emit a base class for this struct with approximately this signature:
 ```c#
-[FlatBufferStruct]
 public class Location
 {
-  [FlatBufferItem(0)] public virtual float X { get; set; }
-  [FlatBufferItem(1)] public virtual float Y { get; set; }
-  [FlatBufferItem(2)] public virtual float Z { get; set; }
+  public virtual float X { get; set; }
+  public virtual float Y { get; set; }
+  public virtual float Z { get; set; }
 }
 
 ```
 
-When serializing, FlatSharp will generate some code that looks approximately like this:
+And when serializing, FlatSharp will generate some code that looks approximately like this:
 ```c#
 public static void WriteLocation<TSpanWriter>(
   TSpanWriter spanWriter, 
@@ -163,12 +172,11 @@ For repeated accesses, ```Progressive``` is faster than `Lazy` at the expense of
 ### Virtual / Non-Virtual Properties
 Beginning in version 4.1.0, FlatSharp supports non-virtual properties:
 
-```c#
-[FlatBufferStruct]
-public class 2DLocation
+```fbs
+struct 2DLocation
 {
-  [FlatBufferItem(0)] public virtual float X { get; set; }
-  [FlatBufferItem(1)] public float Y { get; set; }
+    X : float;
+    Y : float (fs_nonVirtual); // Y is not a virtual property
 }
 ```
 
@@ -225,26 +233,26 @@ So, we've seen what kind of code Flatsharp will generate for you depending on yo
 However, answers to the following should help inform your choices.
 
 #### Question 1: Are the default settings not fast enough?
-FlatSharp is really fast, even with the default ```Greedy``` settings. Don't preemptively optimize. ```Greedy``` also works well
-because it guarantees you can immediately recycle your ```InputBuffer``` object. Using ```greedy``` deserialization on buffers with lots of data can cause spikes in the
-Garbage Collection since all of the objects are allocated at once, rather than getting amortized out as you use the buffer. ```Greedy``` is left as the default
+FlatSharp is really fast, even with the default `Greedy` settings. Don't preemptively optimize. `Greedy` also works well
+because it guarantees you can immediately recycle your `InputBuffer` object. Using `Greedy` deserialization on buffers with lots of data can cause spikes in the
+Garbage Collection since all of the objects are allocated at once, rather than getting amortized out as you use the buffer. `Greedy` is left as the default
 because it is the most straightforward and most like other serialization libraries.
 
 #### Question 2: Do you serialize or parse more often?
 Some services are read-mostly, and some are write-mostly. If you're doing more serializing than parsing, consider making your properties non-virtual:
-```c#
-public int Foobar { get; set; }
+```fbs
+table Table { X : int (fs_nonVirtual); }
 ```
 There is some overhead to virtual dispatches, so non-virtual properties are faster to access than virtual ones. This means that virtual properties are slower on serialization paths and some deserialization paths. This is because when you invoke a virtual method, the CLR needs to look at the vtable of the object to figure out which method to invoke, so there is one level of indirection. When a non-virtual method is invoked, the control flow jumps directly to that method. 
 
 However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization, so if there is some data that is always read (or read in an inner loop), non-virtual properties can be a good optimization. 
 
-#### Question 3: When should I consider using ```Lazy``` deserialization?
+#### Question 3: When should I consider using `Lazy` deserialization?
 Lazy is great when your access patterns are sparse and at-most-once, or your buffers are enormous. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
 Lazy also means that the deserialized objects carry references to the source buffer.
 
-#### Question 4: What about ```Progressive```?
+#### Question 4: What about `Progressive`?
 Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy mode is not appropriate. For repeated accesses, `Progressive` mode approaches the speed of `Greedy` and is much faster than `Lazy`. For sparse accesses, it is only a small bit slower than `Lazy` and much faster than `Greedy`. These characteristics make it a great choice for nearly all scenarios.
 
 #### Question 5: Do you have (very) large FlatBuffers?
-When dealing with large FlatBuffers, it can be very helpful to use ```Lazy```. ```Lazy``` allows progressively reading data, so that there are no allocation spikes at once as there are with ```Greedy```. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining ```Lazy``` with ```WriteThrough``` or by-value structs on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough).
+When dealing with large FlatBuffers, it can be very helpful to use `Lazy`. `Lazy` allows progressively reading data, so that there are no allocation spikes at once as there are with `Greedy`. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining `Lazy` with `WriteThrough` or by-value structs on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough).
