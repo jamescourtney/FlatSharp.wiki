@@ -34,22 +34,9 @@ table KeyValuePair
 
 With a relatively small number of `Name` values, and a large number of items, the use of Shared Strings could achieve significant space savings.
 
-### How to use (FlatSharp 6)
-1) Shared strings must be declared as such: Use the `[FlatBufferItem(0, SharedString = true)]` C# attribute or the ```fs_sharedString``` annotation in FBS files (see above).
-2) Optionally -- configure the shared string writer using `ISerializer<T>.WithSettings(...)`. The FlatSharp shared string writer is used by default, however, you may inject your own custom shared string writer or remove the shared string writer entirely.
+### How to use
+1) Annotate your string fields (or string vector fields) with the `fs_sharedString` attribute.
+2) Optionally -- configure the shared string writer using `ISerializer<T>.WithSettings(...)`. The FlatSharp shared string writer is used by default, however, you may inject your own custom shared string writer or remove the shared string writer entirely. The FlatSharp Default Shared String writer is a flush-on-evict hash table. The size of this hash table is configurable via a constructor.
 
-### How to use (FlatSharp 5 and below)
-Shared Strings are disabled by default because they incur a performance penalty. To use shared strings, two steps must be taken:
-
-1) String fields must be opted in to Shared Strings. Use the `[FlatBufferItem(0, SharedString = true)]` C# or the ```fs_sharedString``` annotation in FBS files.
-2) The FlatBufferSerializer must be configured with a Shared String Writer:
-```c#
-ISerializer<DataSet> serializer = FlatBufferSerializer.Default.Compile<DataSet>()
-    .WithSettings(new SerializerSettings
-    {
-        SharedStringWriterFactory = () => new SharedStringWriter(),
-    });
-```
-
-
+### Implementing `ISharedStringWriter`
 FlatSharp provides a default implementation of `ISharedStringWriter` that is optimized for a balance of size reduction and speed. Custom implementations using `Dictionary` are trivial and can be seen in the FlatSharp samples.
