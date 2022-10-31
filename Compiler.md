@@ -1,4 +1,4 @@
-FlatSharp can be run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time. The FlatSharp compiler targets `netcoreapp3.1`, `net5.0`, and `net6.0`, which are just the runtimes necessary to execute the compiler, and has no bearing on the code the compiler generates. The FlatSharp compiler generates code that can run inside .NET Framework, .NET Standard 2.0+, or .NET Core 2.1+.
+FlatSharp can be run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time. The FlatSharp compiler targets `net6.0` and `net7.0`, which are just the runtimes necessary to execute the compiler, and has no bearing on the code the compiler generates. The FlatSharp compiler generates code that can run inside .NET Framework, .NET Standard 2.0+, or .NET Core 2.1+.
 
 ### Adding FBS files (MSBuild)
 FBS files must be opted into the compiler:
@@ -10,11 +10,11 @@ FBS files must be opted into the compiler:
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FlatSharp.Compiler" Version="5.0.0">
+    <PackageReference Include="FlatSharp.Compiler" Version="7.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="FlatSharp.Runtime" Version="5.0.0" />
+    <PackageReference Include="FlatSharp.Runtime" Version="7.0.0" />
   </ItemGroup>
 </Project>
 ```
@@ -22,7 +22,7 @@ FBS files must be opted into the compiler:
 ### Command Line Invocation
 While .csproj files offer MSBuild integration, you may also choose to invoke the FlatSharp compiler yourself. The syntax is relatively straightforward:
 
-`dotnet FlatSharp.Compiler.dll -i <input_fbs_file> -o <output directory>`
+`dotnet FlatSharp.Compiler.dll -i "a.fbs;b.fbs;c.fbs" -o <output directory>`
 
 Additionally, the FlatSharp compiler supports some optional arguments:
 - `--nullable-warnings`: Enables nullability warnings
@@ -72,13 +72,18 @@ The FlatSharp Compiler is built on top of flatc, the official compiler. flatc su
     </FlatSharpSchema>
 ```
 
-### PascalCase Normalization
-FlatBuffers schemas canonically use `snake_case` for fields. FlatSharp exposes an optional switch to normalize these to `UpperPascalCase`.
+Include Paths may also be specified by the command line via the `--includes` option.
 
+### PascalCase Normalization
+FlatBuffers schemas canonically use `snake_case` for fields. By default, FlatSharp normalizes these fields to `UpperPascalCase`. However, you may wish to disable normalization:
+
+**csproj:**
 ```xml
   <PropertyGroup>
-    <FlatSharpNameNormalization>true</FlatSharpNameNormalization>
+    <FlatSharpNameNormalization>false</FlatSharpNameNormalization>
   </PropertyGroup>
 ```
 
-This feature is disabled by default, since it would be a breaking change for any existing users. However, this will become the default behavior in the next major version of FlatSharp.
+**Command Line:** `--normalize-field-names false`
+
+**FBS schmea:** [fs_literalName attribute](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_literalname)
