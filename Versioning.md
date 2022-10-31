@@ -3,7 +3,6 @@ Generally, FlatSharp adheres to Semantic Versioning, with some modifications.
 ### Stable Namespaces
 Stable namespaces follow standard semantic versioning. The API will only introduce breaking changes in major versions. Stable namespaces:
 - `FlatSharp`
-- `FlatSharp.Runtime`
 
 **Note:** These refer to _namespaces_, not NuGet packages!
 
