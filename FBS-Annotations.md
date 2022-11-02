@@ -23,7 +23,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_serializer](#fs_serializer): Controls compile-time serializer generation
 - [fs_sharedString](#fs_sharedString): Controls Shared Strings.
 - [fs_sortedVector](#fs_sortedVector): Controls whether table vectors are sorted or not.
-- [fs_vector](#fs_vector): Controls the type of vectors (arrays/lists/memory).
+- [fs_vector](#fs_vector): Controls the type of vectors (lists/memory/indexed vectors).
 - [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
 
 #### Generated Code Options
@@ -130,12 +130,11 @@ table MyTable
 
 **Value Required:** False
 
-**Default Value:** IList
+**Default Value:** Memory for ubyte, IList for everything else
 
 **Valid Values:**
 - IList
 - IReadOnlyList
-- Array
 - Memory
 - ReadOnlyMemory
 - IIndexedVector
@@ -145,27 +144,26 @@ table MyTable
 table MyTable
 { 
    // Generates an IList<int> vector
-   Value  : [int]; 
+   Value : [ int ]; 
    
-   // Generates an IList<int> vector
-   Value2 : [int] (fs_vector:"IList"); 
+   // Generates an IList<int> vector.
+   Value2 : [ int ] (fs_vector:"IList"); 
    
    // Vector of type IReadOnlyList<int>
-   Value3 : [int] (fs_vector:"IReadOnlyList"); 
+   Value3 : [ int ] (fs_vector:"IReadOnlyList"); 
    
-   // Vector of type Memory<byte>. Depending on deserialization mode, this may map a raw segment
-   // of the input buffer. Memory vectors only support unsigned bytes.
-   Value4 : [ubyte] (fs_vector:"Memory") 
+   // Vector of type Memory<byte>.
+   Value4 : [ ubyte ];
+
+   // Vector of type IList<byte>
+   Value5 : [ ubyte ] (fs_vector:"IList");
 
    // Same as above, but with ReadOnlyMemory<byte>
-   Value5 : [ubyte] (fs_vector:"ReadOnlyMemory");
-
-   // Generates an int[] vector. Array vectors cannot be lazily allocated.
-   Value6 : [int] (fs_vector:"Array");
+   Value6 : [ ubyte ] (fs_vector:"ReadOnlyMemory");
 
    // Generates an IIndexedVector<OtherTable> vector. Indexed vectors are always sorted, can only
    // contain tables, and those tables must have a 'Key' attribute specified.
-   Value7 : [OtherTable] (fs_vector:"IIndexedVector");
+   Value7 : [ OtherTable ] (fs_vector:"IIndexedVector");
 }
 ```
 
@@ -186,7 +184,7 @@ table MyTable
 ```
 table MyTable
 { 
-   Value  : [ItemTable] (fs_sortedVector);
+   Value : [ ItemTable ] (fs_sortedVector);
 }
 
 table ItemTable
