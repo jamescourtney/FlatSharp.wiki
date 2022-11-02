@@ -21,7 +21,7 @@ In terms of FlatBuffer features, there is a ton of overlap between the implement
 Notable features FlatSharp does not support:
 - FlexBuffers
 - `force_align` attribute
-- Structs as root objects (only tables can be roots)
+- Structs as root objects (only tables can be roots); this is a FlatCC feature only. Google FlatBuffers also does not support this.
 
 Notable features Google Flatbuffers does not support (C# only):
 - gRPC
