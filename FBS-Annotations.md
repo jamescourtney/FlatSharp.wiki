@@ -585,13 +585,13 @@ As such, this is a "use at your own risk" feature that should only be considered
 ```
 table MyTable (fs_literalName) // all members left alone
 {
-   literal_field : int (fs_literalName:"false"); // LiteralField
-   normalized_field : int; // normalized_field
+   normalized_field : int (fs_literalName:"false"); // NormalizedField
+   literal_field : int; // literal_field
 }
 
 struct MyStruct
 {
-   literal_field : int (fs_literalName); // literal_field
    normalized_field : int; // NormalizedField
+   literal_field : int (fs_literalName); // literal_field
 }
 ```
