@@ -86,4 +86,4 @@ FlatBuffers schemas canonically use `snake_case` for fields. By default, FlatSha
 
 **Command Line:** `--normalize-field-names false`
 
-**FBS schmea:** [fs_literalName attribute](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_literalname)
+**FBS schema:** [fs_literalName attribute](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_literalname)
