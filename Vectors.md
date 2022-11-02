@@ -3,72 +3,67 @@ FlatBuffers supports vectors (lists) through the general syntax of:
 ```fbs
 table SomeTable
 {
-   SomeVector:[SomeType];
+   some_vector : [ SomeType ];
 }
 ```
 
 FlatSharp supports the following types for Vectors:
-- ```IList<T>``` / ```IReadOnlyList<T>```
-- ```T[]```
-- ```Memory<byte>``` / ```ReadOnlyMemory<byte>```
+- `IList<T>` / `IReadOnlyList<T>`
+- `Memory<byte>` / `ReadOnlyMemory<byte>`
 - [[Indexed Vectors]]
 
 This page attempts to provide some detail on when it is appropriate to choose each type of vector. 
 
-The general guidance, however, is to use ```IList``` and ```IReadOnlyList```, which provide a balance between performance and the [principle of least surprise](https://en.wikipedia.org/wiki/Principle_of_least_astonishment). 
+The general guidance, however, is to use `IList` and `IReadOnlyList`, which provide a balance between performance and the [principle of least surprise](https://en.wikipedia.org/wiki/Principle_of_least_astonishment). 
 
 However, there are always exceptions:
 - You need Key/Value lookups. In this case, refer to [[Indexed Vectors]].
-- You need to map a chunk of the input buffer as raw bytes without copying (perhaps a nested flat buffer or a large vector). In this case, use a ```Memory<byte>``` vector. This will generally point to a location in the input buffer without any copies.
-- The vectors are known to be small and/or fast access is very important. In these cases, an Array may be useful.
+- You need to map a chunk of the input buffer as raw bytes without copying (perhaps a nested flat buffer or a large vector). In this case, use a `Memory<byte>` vector. This will generally point to a location in the input buffer without any copies.
 
 This discussion on the rest of the page is heavily related to the concept of [[Deserialization Modes]]. The reader is assumed to have digested the contents of that article before reading the rest of this one.
 
 ## Lists
-By virtue of interfaces, ```IList<T>``` and ```IReadOnlyList<T>``` give FlatSharp lots of flexibility to satisfy the requested deserialization option in a non-surprising way. FlatSharp provides an implementation of ```IList<T>``` that sits directly on top of an ```IInputBuffer``` and allows lazy index-based access.
+By virtue of interfaces, `IList<T>` and `IReadOnlyList<T>` give FlatSharp lots of flexibility to satisfy the requested deserialization option in a non-surprising way. FlatSharp provides an implementation of `IList<T>` that sits directly on top of an `IInputBuffer` and allows lazy index-based access.
 
 Deserialization Mode | Behavior | Actual Type
 -----|--------------------------|--------
-```Lazy``` | Elements are instantiated on-demand. A ```new T()``` is created for each element accessed. | ```FlatBufferVector<T>```
-```Progressive``` | Items are allocated as they are accessed and cached. Uses a sparse array internally. | ```FlatBufferProgressiveVector<T>```
-```Greedy``` | New Array allocated and recursively initialized at deserialization time. The elements of the array are greedily initialized.| ```ReadOnlyCollection<T>```
-```GreedyMutable``` | Same as ```Greedy```. | ```List<T>```
+`Lazy` | Elements are instantiated on-demand. A ```new T()``` is created for each element accessed. | `FlatBufferVectorBase<A, B, C>`
+`Progressive` | Items are allocated as they are accessed and cached. Uses a sparse array internally. | `FlatBufferProgressiveVector<A, B, C>`
+`Greedy` | New Array allocated and recursively initialized at deserialization time. The elements of the array are greedily initialized.| `FlatSharp.Internal.ImmutableList<T>`
+`GreedyMutable` | Same as `Greedy`. | `List<T>`
 
 Lists are great choices for nearly all scenarios, match developer expections about deserialization behavior, and are fast-enough for most cases. Unless the buffer contains binary vectors or small vectors that need very fast access, it is recommended to use lists.
-
-## Arrays
-Arrays are the simplest vector type. However, Arrays do not allow FlatSharp to be lazy about initialization since they cannot be subclassed. This leads to FlatSharp producing sometimes-surprising behavior when using arrays. Deserializations on arrays always "greedy" on the array itself, though array *elements* will obey the Deserialization Mode about how lazy/greedy to be.
-
-Deserialization Mode | Behavior 
------|--------------------------
-```Lazy``` | Error. Arrays are not supported with `Lazy` serializers.
-```Progressive``` | Error. Arrays are not supported with `Progressive` serializers.
-```Greedy``` | New Array allocated and recursively initialized at deserialization time. The elements of the array are greedily initialized.
-`GreedyMutable` | Same as `Greedy`.
-
-**When to consider Arrays**: 
-- You need fastest possible access to a vector of data. The CLR overhead for accessing array members is nearly nothing. Be sure and measure the overhead of ```IList``` first.
-- When using ```Greedy``` deserialization. The vector is going to be allocated no matter what in this mode, so arrays can make sense.
 
 ## Memory
 FlatSharp exposes a final kind of vector: `Memory<byte>` and `ReadOnlyMemory<byte>`. These two are special because they allow returning a reference into the `IInputBuffer` used to deserialize the original object. 
 
-```fbs
-attribute "fs_vector";
+Deserialization Mode | Behavior
+-----|--------------------------
+`Lazy` | A `Memory<byte>` is returned that points into the original `IInputBuffer`.
+`Progressive` | A `Memory<byte>` is returned that points into the original `IInputBuffer`.
+`Greedy` | A copy of the `IInputBuffer` segment containing the memory is performed. The copy is returned.
+`GreedyMutable` | A copy of the `IInputBuffer` segment containing the memory is performed. The copy is returned.
 
-table Packet {
-   Source:string;
-   Destination:string;
-   MessageKind:string;
-   NestedFlatBuffer:[ubyte] (fs_vector:"Memory");
+```fbs
+attribute "fs_serializer";
+
+table Packet (fs_serializer:"Lazy") {
+   source : string;
+   destination : string;
+   message_kind : string;
+
+   // ubyte vectors are treated as Memory<byte> by default
+   nested_flat_buffer : [ ubyte ];
+}
+
+table Payload (fs_serializer:"Lazy") {
+   ...
 }
 ```
-
-When accessing ```packet.NestedFlatBuffer```, the ```Memory<byte>``` that comes back will reference into the original input buffer.
 ```c#
 byte[] message = ...;
-var parsed = FlatBufferSerializer.Parse<Packet>(message);
-var payload = FlatBufferSerializer.Parse<SomePayload>(parsed.NestedFlatBuffer); // this points into the original "message" array. No copies necessary!
+var packet = Packet.Serializer.Parse<Packet>(message);
+var payload = SomethingElse.Serializer.Parse(packet.NestedFlatBuffer); // this points into the original "message" array. No copies necessary!
 ```
 **When to consider Memory<byte>**:
 
@@ -76,4 +71,6 @@ Your vector carries large binary payloads, such as files, compressed data, image
 
 **When to avoid Memory<byte>**:
 
-Because ```Memory<byte>``` is a pointer into the original input buffer, any modifications made will be written back to the original input buffer. This can be great for some scenarios, but may lead to erroneous behavior if the developer is unaware of this quirk. Using ```Greedy``` deserialization will create a copy of the input data.
+Because `Memory<byte>` is a pointer into the original input buffer, any modifications made will be written back to the original input buffer. This can be great for some scenarios, but may lead to erroneous behavior if the developer is unaware of this quirk. It is not dissimilar to the WriteThrough feature that FlatSharp offers. 
+
+Additionally, you will see a runtime exception when accessing a `Memory<byte>` vector when using a `ReadOnlyMemoryInputBuffer`. Consider a `ReadOnlyMemory<byte>` vector if you need to use `ReadOnlyMemoryInputBuffer`.
