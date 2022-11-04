@@ -36,6 +36,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
 - [fs_unsafeExternal](#fs_unsafeExternal): Allows defining value types as "external" to allow reuse from other libraries.
 - [fs_unsafeStructVector](#fs_unsafeStructVector): Generates fast, unsafe code for accessing indexes of a value struct vector.
+- [fs_unsafeUnion](#fs_unsafeUnion): For unions of only value structs, avoids boxing when using Unions.
 - [fs_memoryMarshal](#fs_memoryMarshal): Control the behavior of serializing and parsing value structs.
 
 
@@ -595,3 +596,34 @@ struct MyStruct
    literal_field : int (fs_literalName); // literal_field
 }
 ```
+
+### fs_unsafeUnion
+**Description:** Generates a union that is sized to the same size as its largest element and contains a `fixed` byte array. Uses unsafe code but avoids the need for boxing. By default,  FlatSharp unions store their value in an internal `object`, which can cause additional allocations for value structs due to boxing. Unsafe unions provide a way to avoid this penalty so long as all union members are value structs.
+
+**FlatSharp Versions:** 7 and above.
+
+**Valid On:** Unions of value structs (`fs_valueStruct`)
+
+**Default Value:** `true`
+
+**Value Required:** false
+
+**Example:**
+```fbs
+struct Metric (fs_valueStruct) { x : float; } // 4 bytes
+struct Imperial (fs_valueStruct) { feet : int; inches : int; } // 8 bytes
+
+union Height (fs_unsafeUnion) { Metric, Imperial }
+```
+
+Generates
+```c#
+public struct Height : IFlatBufferUnion<Metric, Imperial>
+{
+     // 8 is inferred from the size of the largest member. In this case, Imperial.
+     private fixed byte[8] value;
+
+     ...
+}
+```
+
