@@ -25,7 +25,7 @@ public interface IPoolableObject
 }
 ```
 
-FlatSharp implements `IPoolableObject` on all deserialized types. The implemention is slightly different depending upon the deserialization mode:
+FlatSharp implements `IPoolableObject` on all deserialized types. The implementation of `ReturnToPool` is slightly different depending upon the deserialization mode:
 
 | Mode          | Root Node Behavior              | Child Node Behavior        |
 |---------------|---------------------------------|----------------------------|
@@ -91,7 +91,7 @@ FlatSharp.ObjectPool.MaxToRetain = 100;
 
 ### Considerations
 
-Object Pools require more care from the programmer than FlatSharp's default usage. FlatSharp does guarantee that the same object is not added to the pool at the same time. However, the auto-generated implementations of `IPoolableObject` are not thread safe. Here are some potential bugs:
+Object Pools require more care from the programmer than FlatSharp's default usage. FlatSharp does guarantee that the same object is not added to the pool more than once at the same time. However, the auto-generated implementations of `IPoolableObject` are not thread safe. Here are some potential bugs:
 
 - **Force Return**: The `IPoolableObject` interface accepts an optional boolean parameter (`unsafeForce`). **User code should never set this parameter**. It is reserved for FlatSharp's internal usage. Any use of `ReturnToPool(true)` may leave your deserialized objects in an undefined state.
 
