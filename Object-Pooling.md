@@ -1,11 +1,11 @@
 Object Pooling is an **experimental** feature in FlatSharp 7. The intent of Object Pooling is to reduce the number of allocations in environments that are sensitive to Garbage Collection. Object Pooling is opt-in, meaning it has to be specified when the FlatSharp compiler is invoked, and it affects the entire schema.
 
 Object Pooling...
-- Is an advanced feature. If you don't know if you need it, you probably don't need it
-- Is effective at reducing allocations
-- Is generally slower than allocate-and-forget (in .NET 7). Sometimes much slower
-- Requires users to be much more careful about tracking object references. It introduces an entire class of errors, such as use-after-free. Thread safety may also be a concern
-- Only works on the FlatSharp deserialize paths (ie, anything that FlatSharp allocates for you). If you create an object of your own to serialize, you are still responsible for pooling it yourself
+- Is an advanced feature. If you don't know if you need it, you probably don't need it.
+- Is effective at reducing allocations.
+- Is generally slower than allocate-and-forget (in .NET 7). Sometimes much slower.
+- Requires users to be much more careful about tracking object references. It introduces an entire class of errors, such as use-after-free. Thread safety may also be a concern.
+- Only works on the FlatSharp deserialize paths (ie, anything that FlatSharp allocates for you). If you create an object of your own to serialize, you are still responsible for pooling it yourself.
 - Is not pluggable or extensible, for performance reasons. FlatSharp comes with a built-in object pool based on `ConcurrentQueue<T>`. 
 
 ### How to Enable
