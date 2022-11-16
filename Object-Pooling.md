@@ -102,4 +102,4 @@ Object Pools require more care from the programmer than FlatSharp's default usag
 These failure modes will be familiar to any C++ developer, but may be unfamiliar to developers who primarily work with C#.
 
 ### Support Policy
-Given the potential for user error and the experimental nature of Object Pools, they are supported on a best-effort basis. If you require support, be prepared to distill the reproduction of the issue down to a minimal amount of code.
+Given the potential for user error and the experimental nature of Object Pools, they are supported on a best-effort basis. If you require support, be prepared to distill the reproduction of the issue down to a minimal amount of code. Further, Object Pools may be substantially altered or removed from future versions of FlatSharp, depending upon feedback and effectiveness.
