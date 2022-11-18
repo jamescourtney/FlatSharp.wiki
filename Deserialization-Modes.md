@@ -169,90 +169,19 @@ So we see the primary difference between `Progressive` and `Lazy` is the additio
 
 For repeated accesses, ```Progressive``` is faster than `Lazy` at the expense of more memory. For situations where fields are accessed at most once, ```Progressive``` will be slower than ```Lazy```.
 
-### Virtual / Non-Virtual Properties
-Beginning in version 4.1.0, FlatSharp supports non-virtual properties:
-
-```fbs
-struct 2DLocation
-{
-    X : float;
-    Y : float (fs_nonVirtual); // Y is not a virtual property
-}
-```
-
-How does FlatSharp generate code for this scenario? The rules are:
-- Any non-virtual properties are deserialized greedily. There is no way around this since FlatSharp cannot override these properties.
-- Any virtual properties are deserialized according to the deserialization option. In the example below, we're assuming ```Progressive``` was used.
-
-```c#
-public class LocationReader<TInputBuffer> : 2DLocation where TInputBuffer : IInputBuffer
-{
-  private readonly TInputBuffer buffer;
-  private readonly int offset;
-  
-  private bool hasIndex0Value;
-  private float index0Value;
-
-  public LocationReader(TInputBuffer buffer, int offset)
-  {
-    this.buffer = buffer;
-    this.offset = offset;
-    
-    // Flatsharp just sets the base value. No extra fields or properties generated since the Y property is non-virtual.
-    base.Y = ReadIndex1Value(buffer, (offset + 4));
-  }
-  
-  [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  private static float ReadIndex0Value(TInputBuffer buffer, int offset) => buffer.ReadFloat(offset);
-  
-  public override float X
-  {
-    get
-    {
-      if (!this.hasIndex0Value)
-      {
-        this.index0Value = ReadIndex0Value(this.buffer, this.offset + 0);
-        this.hasIndex0Value = true;
-      }
-      
-      return this.index0Value;
-    }
-    
-    set => throw new NotMutableException();
-  }
-  
-  [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  private static float ReadIndex1Value(TInputBuffer buffer, int offset) => buffer.ReadFloat(offset);
-}
-```
-
-As you can see here, it's entirely possible to mix and match virtual and non-virtual properties. In addition to performance benefits of non-virtual methods, it also allows you to mix-and-match greedy vs non-greedy deserialization.
-
 ## Performance Implications
 So, we've seen what kind of code Flatsharp will generate for you depending on your configuration. When should you use which options? The best answer is, of course, to benchmark. 
 However, answers to the following should help inform your choices.
 
 #### Question 1: Are the default settings not fast enough?
-FlatSharp is really fast, even with the default `Greedy` settings. Don't preemptively optimize. `Greedy` also works well
-because it guarantees you can immediately recycle your `InputBuffer` object. Using `Greedy` deserialization on buffers with lots of data can cause spikes in the
-Garbage Collection since all of the objects are allocated at once, rather than getting amortized out as you use the buffer. `Greedy` is left as the default
-because it is the most straightforward and most like other serialization libraries.
+FlatSharp is really fast, even with the default `GreedyMutable` settings. Don't preemptively optimize. `Greedy` and `GreedyMutable` also work well
+because it guarantees you can immediately recycle your `IInputBuffer` object. Using `Greedy` deserialization on buffers with lots of data can cause spikes in the Garbage Collection since all of the objects are allocated at once, rather than getting amortized out as you use the buffer. `GreedyMutable` is left as the default because it is the most straightforward and most like other serialization libraries.
 
-#### Question 2: Do you serialize or parse more often?
-Some services are read-mostly, and some are write-mostly. If you're doing more serializing than parsing, consider making your properties non-virtual:
-```fbs
-table Table { X : int (fs_nonVirtual); }
-```
-There is some overhead to virtual dispatches, so non-virtual properties are faster to access than virtual ones. This means that virtual properties are slower on serialization paths and some deserialization paths. This is because when you invoke a virtual method, the CLR needs to look at the vtable of the object to figure out which method to invoke, so there is one level of indirection. When a non-virtual method is invoked, the control flow jumps directly to that method. 
+#### Question 2: When should I consider using `Lazy` deserialization?
+`Lazy` is great when your access patterns are sparse and at-most-once, or your buffers are enormous. If you're touching individual properties more than once, then `Lazy` will likely be slower than other options. `Lazy` also means that the deserialized objects carry references to the source buffer.
 
-However, non-virtual properties by their nature can only be deserialized Greedily. Using non-virtual properties is an interesting way to mix lazy and greedy deserialization, so if there is some data that is always read (or read in an inner loop), non-virtual properties can be a good optimization. 
+#### Question 3: What about `Progressive`?
+Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full `Greedy` mode is not appropriate. For repeated accesses, `Progressive` mode approaches the speed of `Greedy` and is much faster than `Lazy`. For sparse accesses, it is only a small bit slower than `Lazy` and much faster than `Greedy`. These characteristics make it a great choice for nearly all scenarios.
 
-#### Question 3: When should I consider using `Lazy` deserialization?
-Lazy is great when your access patterns are sparse and at-most-once, or your buffers are enormous. If you're touching individual properties more than once, then lazy will likely be slower than other options. 
-Lazy also means that the deserialized objects carry references to the source buffer.
-
-#### Question 4: What about `Progressive`?
-Data is read at-most-once, which is nice when access patterns cannot be anticipated, but full greedy mode is not appropriate. For repeated accesses, `Progressive` mode approaches the speed of `Greedy` and is much faster than `Lazy`. For sparse accesses, it is only a small bit slower than `Lazy` and much faster than `Greedy`. These characteristics make it a great choice for nearly all scenarios.
-
-#### Question 5: Do you have (very) large FlatBuffers?
-When dealing with large FlatBuffers, it can be very helpful to use `Lazy`. `Lazy` allows progressively reading data, so that there are no allocation spikes at once as there are with `Greedy`. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining `Lazy` with `WriteThrough` or by-value structs on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/master/samples/Example14-WriteThrough).
+#### Question 4: Do you have (very) large FlatBuffers?
+When dealing with large FlatBuffers, it can be very helpful to use `Lazy` or `Progressive`. These modes allow pay-as-you-go semantics, so that there are no allocation spikes at once as there are with `Greedy`. This allows the GC to exist at a steady state and scoop up most things in Generation 0. Combining `Lazy`/`Progressive` with [write through](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_writethrough) or [value-type structs](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_valueStruct) on struct members can be particularly useful if you need to *update* large FlatBuffers, as this can be done in place without a Parse -> Update -> Reserialize flow that consumes memory and copies way more data than is necessary. More information can be found in the [write through sample](https://github.com/jamescourtney/FlatSharp/tree/main/samples/Example12-WriteThrough).
