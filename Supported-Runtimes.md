@@ -11,4 +11,4 @@ All major C# environments are supported when using the FlatSharp compiler:
 - Mono, including AOT
 - Blazor
 
-A sample for compiler usage can be found [here](https://github.com/jamescourtney/FlatSharp/blob/master/samples/Example03-SchemaFiles2/SchemaFilesExample2.fbs). Take note of the structure of the [.csproj](https://github.com/jamescourtney/FlatSharp/blob/master/samples/Samples.csproj) file, where ```FlatSharpSchema``` elements must be declared. Full compiler documentation is available at [[Compiler]].
+The [samples project](https://github.com/jamescourtney/FlatSharp/blob/main/samples/Samples.csproj) has many examples of FlatSharp compiler usage.
