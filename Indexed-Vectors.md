@@ -60,11 +60,12 @@ Nothing is free and Indexed Vectors too have some limitations:
 1) Indexed Vector keys are limited to the same types as regular FlatBuffer sorted vector keys, which is to say strings and scalars. 
 2) Indexed Vectors can't add arbitrary key/value pairs. They take an instance of the value type and infer the key from that, which is why Keys should be immutable as a best practice. See the [[Defining Immutable Objects]] page for guidance about creating immutable fields and tables.
 3) A FlatBuffer Table can only have one property with the 'Key' attribute defined, so it isn't possible to index on multiple fields.
+4) Indexed Vectors don't support lookup for duplicate keys. While the underlying sorted vector may have repeated keys (this is not illegal), using Indexed Vectors in FlatSharp will make some of these keys unaddressable. For Indexed Vectors created within FlatSharp, duplicate keys are disallowed to avoid this. However, when interoping with other languages, keep this in mind.
 
 #### Cross-Language Support
-From a FlatBuffer perspective, Indexed Vectors are just regular Sorted Vectors. So it's possible to use Indexed Vectors in C# with FlatSharp, and sorted vectors with other languages. 
+From a FlatBuffer perspective, Indexed Vectors are just regular Sorted Vectors. So it's possible to use Indexed Vectors in C# with FlatSharp, and sorted vectors with other languages subject to the caveats above.
 
 #### Further Reading
-- IIndexedVector.cs: https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/IIndexedVector.cs
-- IndexedVector (Dictionary version): https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/IndexedVector.cs
-- FlatBufferIndexedVector (Binary search version): https://github.com/jamescourtney/FlatSharp/blob/master/src/FlatSharp.Runtime/FlatBufferIndexedVector.cs
+- IIndexedVector.cs: https://github.com/jamescourtney/FlatSharp/blob/main/src/FlatSharp.Runtime/Vectors/IIndexedVector.cs
+- IndexedVector (Dictionary version): https://github.com/jamescourtney/FlatSharp/blob/main/src/FlatSharp.Runtime/Vectors/IndexedVector.cs
+- FlatBufferIndexedVector (Binary search version): https://github.com/jamescourtney/FlatSharp/blob/main/src/FlatSharp.Runtime/Vectors/FlatBufferIndexedVector.cs
