@@ -13,3 +13,5 @@ FlatSharp takes quality seriously. To that end, FlatSharp is tested in a variety
 - **Code Coverage**: Measures the total code coverage of FlatSharp's tests. While Code Coverage alone is not an excellent measure, combined with Mutation Testing it is an indicator of comprehensiveness. Code coverage is measured on each PR. PRs must increase code coverage to pass.
 
 - **Performance Testing**: FlatSharp maintains a suite of microbenchmarks for comparing the current version to the previous one. These help ensure that FlatSharp's performance doesn't regress from release to release. The microbenchmarks are run on an ad-hoc basis.
+
+- **Legacy C# Compilation**: While FlatSharp itself is written using the latest language versions, it emits C# 8.0 code. FlatSharp validates that generated code compiles against this target at PR time.
