@@ -1,4 +1,4 @@
-FlatSharp can be run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time. The FlatSharp compiler targets `net6.0` and `net7.0`, which are just the runtimes necessary to execute the compiler, and has no bearing on the code the compiler generates. The FlatSharp compiler generates code that can run inside .NET Framework, .NET Standard 2.0+, or .NET Core 2.1+.
+FlatSharp is run at build-time with the ```FlatSharp.Compiler``` NuGet package. The compiler accepts ```fbs``` files and produces C# at build time. The FlatSharp compiler targets `net6.0` and `net7.0`, which are just the runtimes necessary to execute the compiler, and has no bearing on the code the compiler generates. The FlatSharp compiler generates code that can run inside .NET Framework, .NET Standard 2.0+, or .NET Core 2.1+.
 
 ### Adding FBS files (MSBuild)
 FBS files must be opted into the compiler:
@@ -85,5 +85,16 @@ FlatBuffers schemas canonically use `snake_case` for fields. By default, FlatSha
 ```
 
 **Command Line:** `--normalize-field-names false`
-
 **FBS schema:** [fs_literalName attribute](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_literalname)
+
+### Specifying Deserializers
+It is sometimes useful to specify which [[Deserialization Modes]] FlatSharp should generate. For large schemas, it can be useful to restrict the amount of code generated and eliminate deserialization modes your application will not use. 
+
+**csproj:**
+```xml
+  <PropertyGroup>
+    <FlatSharpDeserializers>Lazy;Progressive</FlatSharpDeserializers>
+  </PropertyGroup>
+```
+
+**Command Line:** `--deserializers Lazy;Progressive`
