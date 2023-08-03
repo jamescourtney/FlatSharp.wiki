@@ -98,3 +98,25 @@ It is sometimes useful to specify which [[Deserialization Modes]] FlatSharp shou
 ```
 
 **Command Line:** `--deserializers Lazy;Progressive`
+
+### Class Definitions Only
+FlatSharp can also be configured to only emit class definitions. This allows sharing a set of common schemas between projects. When this option is enabled, FlatSharp will emit class definitions, but no serializers, deserializers, or other FlatBuffers logic. The point of this is to allow generating type definitions in common locations that are serialized from other projects.
+
+```xml
+<PropertyGroup>
+  <FlatSharpClassDefinitionsOnly>true</FlatSharpClassDefinitionsOnly>
+</PropertyGroup>
+```
+
+Using the command line, you can pass `--class-definitions-only`.
+
+### Input Files Only
+Normally, FlatSharp will process all FBS files in the recursive graph of inputs, even following files that are referenced only through `include` statements. This switch instructs FlatSharp to only output class definitions for files explicitly passed as input (serializers may still be emitted for includes). This switch works inc oncert with the `Class Definitions Only` switch to enable abstracting a common set of shared types inside a single library.
+
+```xml
+<PropertyGroup>
+  <FlatSharpInputFilesOnly>true</FlatSharpInputFilesOnly>
+</PropertyGroup>
+```
+
+Using the command line, you can pass `--input-files-only`.
