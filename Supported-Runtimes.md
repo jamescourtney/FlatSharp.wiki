@@ -3,8 +3,8 @@ In FlatSharp, you define your Flatbuffer tables in ```fbs``` files and use the F
 You need to reference both `FlatSharp.Compiler` and `FlatSharp.Runtime`.
 
 All major C# environments are supported when using the FlatSharp compiler:
-- .NET (5.0+), including AOT
-- .NET Core (2.1+)
+- .NET (6.0+), including AOT
+- .NET Standard 2.0 and 2.1
 - .NET Framework (4.7+)
 - Unity
 - Xamarin
