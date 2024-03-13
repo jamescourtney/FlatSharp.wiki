@@ -20,15 +20,6 @@ public virtual string MyProperty { get; protected init; }
 
 // FBS annotation: fs_setter:"ProtectedInternalInit"
 public virtual string MyProperty { get; protected internal init; }
-
-// FBS annotation: fs_setter:"Init", fs_nonVirtual:"true"
-public string MyProperty { get; init; }
-
-// FBS annotation: fs_setter:"ProtectedInit", fs_nonVirtual:"true"
-public string MyProperty { get; protected init; }
-
-// FBS annotation: fs_setter:"ProtectedInternalInit", fs_nonVirtual:"true"
-public string MyProperty { get; protected internal init; }
 ```
 
 #### Required Properties (C# 11)
@@ -45,25 +36,16 @@ public virtual string MyProperty { get; protected set; }
 
 // FBS annotation: fs_setter:"ProtectedInternal"
 public virtual string MyProperty { get; protected internal set; }
-
-// FBS annotation: fs_setter:"Protected", fs_nonVirtual:"true"
-public string MyProperty { get; protected set; }
-
-// FBS annotation: fs_setter:"ProtectedInternal", fs_nonVirtual:"true"
-public string MyProperty { get; protected internal set; }
-
 ```
 
 #### Constructor Options
 Beginning in version 5, FlatSharp does not require types to expose default constructors. This behavior is useful if you wish to define your own constructors so that objects are never instantiated the wrong way. FlatSharp supports the [fs_defaultCtor` attribute](https://github.com/jamescourtney/FlatSharp/wiki/FBS-Annotations#fs_defaultctor), which controls how default constructors are generated.
-
 
 ### Full Example (FBS)
 An FBS file for the example above looks like:
 
 ```fbs
 attribute "fs_defaultCtor";
-attribute "fs_nonVirtual";
 attribute "fs_setter";
 
 table Person (fs_defaultCtor:"None")
@@ -74,7 +56,7 @@ table Person (fs_defaultCtor:"None")
 
 // Structs in FBS files require a default constructor, but we declare it to be obsolete in this case
 // to trigger a compiler warning if it is used.
-struct Location (fs_defaultCtor:"PublicObsolete", fs_nonVirtual)
+struct Location (fs_defaultCtor:"PublicObsolete")
 {
    X:float (fs_setter:"Protected");
    Y:float (fs_setter:"Protected");
