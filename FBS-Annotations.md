@@ -27,7 +27,6 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_writeThrough](#fs_writeThrough): Enables FlatSharp to change the value of certain fields without a full re-serialize.
 
 #### Generated Code Options
-- [fs_nonVirtual](#fs_nonVirtual): Controls whether properties are virtual or not.
 - [fs_defaultCtor](#fs_defaultCtor): Controls how and if default constructors are generated.
 - [fs_setter](#fs_setter): Controls how property setters are generated.
 - [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
@@ -63,29 +62,6 @@ table MyTable (fs_serializer) { Value : int; }
 
 // Table with a lazy serializer
 table LazyTable (fs_serializer:"Lazy") { Value : int; }
-```
-
-### fs_nonVirtual
-**Description:** Marks a single field (or all the fields in a table/struct) as being non-virtual in the generated C#. Non-Virtual properties are deserialized greedily and perform faster due to JIT inlining. NonVirtual properties are incompatible with many other options, such as ```fs_writeThrough```. Additionally, non-virtual properties are always deserialized greedily (even if used in `Lazy` or `Progressive` mode).
-
-**Valid On:** Tables, Structs, and Fields
-
-**Value Required:** False
-
-**Default Value:** true
-
-**Valid Values:**
-- True
-- False
-
-**Examples:**
-```
-// Table that marks all fields as non-virtual
-table MyTable (fs_nonVirtual) 
-{ 
-   Value : int;  // Inherits the fs_nonVirtual setting from the table.
-   Value2 : int (fs_nonVirtual:"false"); // overrides the table setting for this field. This will be generated as a virtual property.
-}
 ```
 
 ### fs_setter
