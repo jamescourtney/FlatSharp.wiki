@@ -15,3 +15,7 @@ FlatSharp takes quality seriously. To that end, FlatSharp is tested in a variety
 - **Performance Testing**: FlatSharp maintains a suite of microbenchmarks for comparing the current version to the previous one. These help ensure that FlatSharp's performance doesn't regress from release to release. The microbenchmarks are run on an ad-hoc basis.
 
 - **Legacy C# Compilation**: While FlatSharp itself is written using the latest language versions, it emits C# 8.0 code. FlatSharp validates that generated code compiles against this target at PR time.
+
+- **AOT Testing**: FlatSharp validates .NET NativeAOT compatibility at CI time by running the full suite of unit tests using NativeAOT-compatible MSTest runners on MacOS, Windows, and Linux.
+
+- **Mono Testing**: FlatSharp has a small number of "it's not totally broken" tests for Mono scenarios. These cover both AOT and JIT compilation. These run only on Linux.
