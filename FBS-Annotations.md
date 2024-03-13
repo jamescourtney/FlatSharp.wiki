@@ -40,7 +40,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 
 
 ### fs_serializer
-**Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Only one serializer may be generated per type. Without this option, FlatSharp will only generate the data contracts. Precompiled Serializers are required for types exposed in gRPC definitions.
+**Description:** Instructs the FlatSharp compiler to pre-generate a serializer for this type and all that it encompasses. Precompiled Serializers are required for types exposed in gRPC definitions. Beginning in FlatSharp 7, all types of serializers are generated; the value of this attribute controls only the type of serializer on the `.Serializer` property of the generated class.
 
 **Valid On:** Tables only
 
