@@ -292,7 +292,7 @@ enum MyEnum : ubyte (bit_flags)
 ```
 
 ### fs_forceWrite
-**Description:** Indicates that FlatSharp should explicitly serialize scalar fields into the buffer, even when they match the default value. This setting has the side-effect of suppressing FlatSharp's equality comparison when serializing, which will make serialize operations slightly faster.
+**Description:** Indicates that FlatSharp should explicitly serialize scalar fields into the buffer, even when they match the default value.
 
 **Valid On:** Scalar Table Fields
 
