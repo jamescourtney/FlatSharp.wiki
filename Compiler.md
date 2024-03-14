@@ -120,3 +120,14 @@ Normally, FlatSharp will process all FBS files in the recursive graph of inputs,
 ```
 
 Using the command line, you can pass `--input-files-only`.
+
+### File Visibility
+C# 11 and above support a new visibility modifier: `file`. Items declared with `file` visibility are only visible within the file they are declared. This can help keep FlatSharp-generated members hidden from your application code. However, since it is only supported with C# 11 and newer, it is an opt-in feature.
+
+```xml
+<PropertyGroup>
+  <FlatSharpFileVisibility>true</FlatSharpFileVisibility>
+</PropertyGroup>
+```
+
+Using the command line, you can pass `--file-visibility`.
