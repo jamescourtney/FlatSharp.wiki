@@ -1,3 +1,7 @@
+### !!Deprecated!!
+Object Pools have been removed from FlatSharp starting in version 7.8. It's possible the feature will be reintroduced in the future, but currently there are no plans. This page is preserved for historical reasons.
+
+
 Object Pooling is an **experimental** feature in FlatSharp 7. The intent of Object Pooling is to reduce the number of allocations in environments that are sensitive to Garbage Collection. Object Pooling is opt-in, meaning it has to be specified when the FlatSharp compiler is invoked, and it affects the entire schema.
 
 Object Pooling...
