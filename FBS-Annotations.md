@@ -30,6 +30,7 @@ FlatSharp supports the general FBS syntax. It does not implement every feature, 
 - [fs_defaultCtor](#fs_defaultCtor): Controls how and if default constructors are generated.
 - [fs_setter](#fs_setter): Controls how property setters are generated.
 - [fs_rpcInterface](#fs_rpcInterface): For `rpc_service`s in FBS files, instructs FlatSharp to generate a `Channel<T>` based set of interfaces.
+- [fs_partialProperty](#fs_partialProperty): Instructs FlatSharp to generate a property as `partial`.
 
 #### Value Structs
 - [fs_valueStruct](#fs_valueStruct): Indicates that FlatSharp should generate a value type (C# struct) instead of a reference type (C# class) for a  FlatBuffer struct.
@@ -600,6 +601,32 @@ public struct Height : IFlatBufferUnion<Metric, Imperial>
      private fixed byte[8] value;
 
      ...
+}
+```
+
+
+### fs_partialProperty
+**Description:** Generates a property with this annotation as partial. This is a niche feature and should only be used if you wish to use source generators or other codegen to add custom attributes or annotations to FlatSharp's output.
+
+**FlatSharp Versions:** 7.9 and above.
+
+**Valid On:** Table and struct properties.
+
+**Default Value:** `true`
+
+**Value Required:** false
+
+**Example:**
+```fbs
+struct S { x : float (fs_partialProperty); }
+```
+
+Generates
+```c#
+public partial struct S
+{
+    private float __flatsharp_backing_field_X;
+    public virtual partial float X { get => this.__flatsharp_backing_field_X; set => this.__flatsharp_backing_field_X = value; }
 }
 ```
 
