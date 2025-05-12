@@ -29,7 +29,7 @@ If you're using FlatSharp 7 and C# 11 in your projects, FlatSharp will emit the 
 If you're still on C# 8 and don't have access to init-only properties, then you can use non-public or setter-free properties:
 ```c#
 // FBS annotation: fs_setter:"None"
-public virtual string MyProperty { get; }
+public virtual string MyProperty { get; private set; }
 
 // FBS annotation: fs_setter:"Protected"
 public virtual string MyProperty { get; protected set; }
