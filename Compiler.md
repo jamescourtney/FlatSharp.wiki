@@ -131,3 +131,14 @@ C# 11 and above support a new visibility modifier: `file`. Items declared with `
 ```
 
 Using the command line, you can pass `--file-visibility`.
+
+### Pretty Printing
+FlatSharp can pretty-print its C# output using Roslyn. This significantly slows down the FlatSharp compiler. Pretty printing can be enabled with the `--pretty-print` option.
+
+From MSBuild, it can be enabled with:
+
+```xml
+<PropertyGroup>
+  <FlatSharpPrettyPrint>true</FlatSharpPrettyPrint>
+</PropertyGroup>
+```
