@@ -19,3 +19,5 @@ FlatSharp takes quality seriously. To that end, FlatSharp is tested in a variety
 - **AOT Testing**: FlatSharp validates .NET NativeAOT compatibility at CI time by running the full suite of unit tests using NativeAOT-compatible MSTest runners on MacOS, Windows, and Linux.
 
 - **Mono Testing**: FlatSharp has a small number of "it's not totally broken" tests for Mono scenarios. These cover both AOT and JIT compilation. These run only on Linux.
+
+- **Fuzz Testing**: Validates that FlatSharp handles invalid input data gracefully and only throws expected exceptions.
