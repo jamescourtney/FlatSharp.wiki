@@ -610,7 +610,7 @@ public struct Height : IFlatBufferUnion<Metric, Imperial>
 
 **FlatSharp Versions:** 7.9 and above.
 
-**Valid On:** Table and struct properties.
+**Valid On:** Tables, reference structs, table properties, and reference struct properties.
 
 **Default Value:** `true`
 
@@ -619,6 +619,8 @@ public struct Height : IFlatBufferUnion<Metric, Imperial>
 **Example:**
 ```fbs
 struct S { x : float (fs_partialProperty); }
+
+table T (fs_partialProperty) { x : int; y : int (fs_partialProperty: "false"); }
 ```
 
 Generates
@@ -627,6 +629,14 @@ public partial struct S
 {
     private float __flatsharp_backing_field_X;
     public virtual partial float X { get => this.__flatsharp_backing_field_X; set => this.__flatsharp_backing_field_X = value; }
+}
+
+public partial class T
+{
+    private int __flatsharp_backing_field_X;
+    public virtual partial int X { get => this.__flatsharp_backing_field_X; set => this.__flatsharp_backing_field_X = value; }
+
+    public virtual int Y { get; set; }
 }
 ```
 
